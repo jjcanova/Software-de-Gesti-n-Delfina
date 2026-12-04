@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DELFINA PIZZAS - Gestión de Clientes y Pedidos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- ExcelJS para exportar .xlsx con estilos -->
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        crema: {
+                            50: '#FDFBF7',
+                            100: '#F7F3EB',
+                            200: '#EDE5D5',
+                        },
+                        terracota: {
+                            500: '#C85A32',
+                            600: '#B04A25',
+                            700: '#913B1C',
+                            100: '#FBECE6',
+                        },
+                        oliva: {
+                            700: '#3D4A3A',
+                            800: '#2E382C',
+                            900: '#1F261E',
+                            100: '#EBF0EA',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-crema-50 text-stone-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- PANTALLA DE INICIO DE SESIÓN (LOGIN) -->
+    <div id="login-screen" class="fixed inset-0 z-40 bg-crema-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-crema-200 overflow-hidden">
+            <div class="bg-oliva-800 px-6 py-8 text-center text-crema-50">
+                <div class="w-16 h-16 rounded-2xl bg-terracota-500 flex items-center justify-center shadow-lg text-white mx-auto mb-4">
+                    <i data-lucide="pizza" class="w-9 h-9"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight text-white">DELFINA PIZZAS</h1>
+                <p class="text-xs text-crema-200/80 mt-1">Sistema de Gestión de Clientes y Pedidos</p>
+            </div>
+
+            <form id="login-form" class="p-6 sm:p-8 space-y-5">
+                <div class="text-center">
+                    <h2 class="text-lg font-bold text-stone-900">Iniciar Sesión</h2>
+                    <p class="text-xs text-stone-500 mt-0.5">Ingresá tu usuario y contraseña para continuar</p>
+                </div>
+
+                <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-3.5 py-2.5 rounded-xl flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                    <span id="login-error-text">Usuario o contraseña incorrectos.</span>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="login-username" class="block text-xs font-semibold text-stone-600 mb-1.5 uppercase tracking-wider">Usuario</label>
+                        <div class="relative">
+                            <i data-lucide="user" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
+                            <input type="text" id="login-username" required autocomplete="username" placeholder="Ej: Delfina"
+                                class="w-full rounded-xl border border-stone-300 bg-crema-50/50 pl-10 pr-4 py-2.5 text-sm font-medium text-stone-800 focus:border-terracota-500 focus:ring-2 focus:ring-terracota-500/20 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="login-password" class="block text-xs font-semibold text-stone-600 mb-1.5 uppercase tracking-wider">Contraseña</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
+                            <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••"
+                                class="w-full rounded-xl border border-stone-300 bg-crema-50/50 pl-10 pr-10 py-2.5 text-sm font-medium text-stone-800 focus:border-terracota-500 focus:ring-2 focus:ring-terracota-500/20 focus:outline-none">
+                            <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="Mostrar u ocultar contraseña"
+                                class="absolute right-3 top-2.5 text-stone-400 hover:text-stone-600 p-0.5">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-terracota-600 hover:bg-terracota-700 text-white py-3 px-4 rounded-xl text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Ingresar al Sistema</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal de Confirmación Personalizado -->
+    <div id="confirm-modal" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-stone-200">
+            <div class="flex items-center gap-3 text-terracota-600 mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                <h3 class="font-bold text-lg text-stone-900" id="confirm-title">Confirmar acción</h3>
+            </div>
+            <p class="text-sm text-stone-600 mb-6" id="confirm-message">¿Estás seguro de que deseas continuar?</p>
+            <div class="flex justify-end gap-2">
+                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition">Cancelar</button>
+                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-terracota-600 text-white hover:bg-terracota-700 transition">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal / Menú de Catálogo de Productos -->
+    <div id="catalog-modal" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-stone-200 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-stone-100 pb-4 mb-4 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-terracota-100 text-terracota-600 rounded-xl">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-lg text-stone-900">Catálogo de Productos</h2>
+                        <p class="text-xs text-stone-500">Agregá productos y modificá los precios base</p>
+                    </div>
+                </div>
+                <button onclick="toggleCatalogModal(false)" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Agregar Nuevo Producto -->
+            <form id="add-catalog-product-form" class="bg-crema-50 border border-crema-200 rounded-2xl p-4 mb-4 space-y-2.5 shrink-0">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-terracota-600"></i> Agregar Nuevo Producto
+                </h3>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="catalog-new-name" required placeholder="Nombre (ej: Pizza Napolitana)"
+                        class="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                    <div class="relative sm:w-32">
+                        <span class="absolute left-3 top-2.5 text-xs font-bold text-stone-400">$</span>
+                        <input type="number" id="catalog-new-price" required placeholder="Precio" min="0" step="100"
+                            class="w-full rounded-xl border border-stone-300 bg-white pl-7 pr-3 py-2 text-right text-sm font-semibold focus:border-terracota-500 focus:outline-none">
+                    </div>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-terracota-600 hover:bg-terracota-700 text-white transition shrink-0">
+                        Añadir
+                    </button>
+                </div>
+            </form>
+
+            <!-- Lista de Productos y Precios Base -->
+            <form id="base-prices-form" class="flex flex-col flex-1 min-h-0">
+                <p class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2 shrink-0">Productos y Precios Base</p>
+                <div id="base-prices-list" class="space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
+
+                <div class="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between gap-2 shrink-0">
+                    <button type="button" onclick="resetDefaultPrices()" class="text-xs font-medium text-stone-500 hover:text-terracota-600 underline">
+                        Restaurar precios iniciales
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="toggleCatalogModal(false)" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 transition">
+                            Cerrar
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-oliva-800 text-white hover:bg-oliva-900 transition flex items-center gap-1.5">
+                            <i data-lucide="check" class="w-4 h-4"></i> Guardar Precios
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal / Menú de Registro y Edición de Clientes -->
+    <div id="clients-modal" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-stone-200 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-stone-100 pb-4 mb-4 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-oliva-100 text-oliva-800 rounded-xl">
+                        <i data-lucide="contact" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-lg text-stone-900">Registro de Clientes</h2>
+                        <p class="text-xs text-stone-500">Guardá o modificá tus clientes para autocompletarlos al tomar pedidos</p>
+                    </div>
+                </div>
+                <button onclick="toggleClientsModal(false)" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Formulario Nuevo / Editar Cliente -->
+            <form id="create-client-form" class="bg-crema-50 border border-crema-200 rounded-2xl p-4 mb-4 space-y-3 shrink-0">
+                <input type="hidden" id="editing-client-id" value="">
+                <div class="flex items-center justify-between">
+                    <h3 id="client-form-heading" class="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
+                        <i data-lucide="user-plus" class="w-4 h-4 text-terracota-600"></i> Registrar Nuevo Cliente
+                    </h3>
+                    <button type="button" id="cancel-client-edit-btn" onclick="cancelClientEdit()" class="hidden text-xs font-semibold text-terracota-600 hover:underline">
+                        Cancelar edición
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="client-name-input" class="block text-xs font-semibold text-stone-600 mb-1">Nombre *</label>
+                        <input type="text" id="client-name-input" required placeholder="Ej: Los Nonos"
+                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="client-phone-input" class="block text-xs font-semibold text-stone-600 mb-1">Teléfono</label>
+                        <input type="text" id="client-phone-input" placeholder="Ej: 342 5123456"
+                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="client-address-input" class="block text-xs font-semibold text-stone-600 mb-1">Dirección</label>
+                        <input type="text" id="client-address-input" placeholder="Ej: San Martín 1234"
+                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="client-notes-input" class="block text-xs font-semibold text-stone-600 mb-1">Notas</label>
+                        <input type="text" id="client-notes-input" placeholder="Ej: Paga con transferencia"
+                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" id="client-submit-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-terracota-600 hover:bg-terracota-700 text-white transition flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i> <span id="client-submit-text">Guardar Cliente</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Lista de Clientes Registrados -->
+            <div class="flex items-center justify-between mb-2 shrink-0">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Clientes Registrados</h3>
+                <span id="clients-count-badge" class="text-xs font-semibold text-stone-500">0 clientes</span>
+            </div>
+            <div id="clients-list-container" class="space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Resumen por Día, Semana y Mes -->
+    <div id="summary-modal" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-xl border border-stone-200 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-stone-100 pb-4 mb-4 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-terracota-100 text-terracota-600 rounded-xl">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-lg text-stone-900">Resumen de Pedidos</h2>
+                        <p class="text-xs text-stone-500">Totales agrupados por día, semana o mes</p>
+                    </div>
+                </div>
+                <button onclick="toggleSummaryModal(false)" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Pestañas de Periodo -->
+            <div class="flex gap-2 mb-4 border-b border-stone-100 pb-3 shrink-0">
+                <button type="button" id="summary-tab-day" onclick="switchSummaryTab('day')"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-oliva-800 text-white transition">
+                    Por Día
+                </button>
+                <button type="button" id="summary-tab-week" onclick="switchSummaryTab('week')"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition">
+                    Por Semana
+                </button>
+                <button type="button" id="summary-tab-month" onclick="switchSummaryTab('month')"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition">
+                    Por Mes
+                </button>
+            </div>
+
+            <!-- Contenido del Resumen -->
+            <div id="summary-content-list" class="space-y-3 overflow-y-auto pr-1 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Gestión de Usuarios, Permisos y Contraseña (Solo Administradora Delfina) -->
+    <div id="users-modal" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-stone-200 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-stone-100 pb-4 mb-4 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-oliva-100 text-oliva-800 rounded-xl">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-lg text-stone-900">Panel de Administración</h2>
+                        <p class="text-xs text-stone-500">Gestioná usuarios, sus funciones y tu contraseña</p>
+                    </div>
+                </div>
+                <button onclick="toggleUsersModal(false)" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Pestañas del Panel Admin -->
+            <div class="flex gap-2 mb-4 border-b border-stone-100 pb-3 shrink-0">
+                <button type="button" id="tab-btn-users" onclick="switchUsersTab('users')"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-oliva-800 text-white transition flex items-center gap-1.5">
+                    <i data-lucide="users" class="w-4 h-4"></i> Usuarios y Permisos
+                </button>
+                <button type="button" id="tab-btn-password" onclick="switchUsersTab('password')"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition flex items-center gap-1.5">
+                    <i data-lucide="key-round" class="w-4 h-4"></i> Mi Contraseña
+                </button>
+            </div>
+
+            <!-- Contenido Pestaña 1: Usuarios y Permisos -->
+            <div id="tab-content-users" class="overflow-y-auto pr-1 space-y-5 flex-1">
+                <form id="create-user-form" class="bg-crema-50 border border-crema-200 rounded-2xl p-4 space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
+                        <i data-lucide="user-plus" class="w-4 h-4 text-terracota-600"></i> Crear Nuevo Usuario
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="new-user-name" class="block text-xs font-semibold text-stone-600 mb-1">Nombre de usuario</label>
+                            <input type="text" id="new-user-name" required placeholder="Ej: Juan"
+                                class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="new-user-pass" class="block text-xs font-semibold text-stone-600 mb-1">Contraseña</label>
+                            <input type="text" id="new-user-pass" required minlength="4" placeholder="Mínimo 4 caracteres"
+                                class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold text-stone-600 mb-2">Funciones habilitadas para este usuario:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
+                                <input type="checkbox" id="perm-create" checked class="accent-terracota-600 w-4 h-4 rounded">
+                                <span class="font-medium text-stone-700">Realizar pedidos</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
+                                <input type="checkbox" id="perm-deliver" checked class="accent-terracota-600 w-4 h-4 rounded">
+                                <span class="font-medium text-stone-700">Confirmar entregas y pagos</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
+                                <input type="checkbox" id="perm-clients" checked class="accent-terracota-600 w-4 h-4 rounded">
+                                <span class="font-medium text-stone-700">Registrar y editar clientes</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
+                                <input type="checkbox" id="perm-catalog" class="accent-terracota-600 w-4 h-4 rounded">
+                                <span class="font-medium text-stone-700">Gestionar catálogo y precios</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
+                                <input type="checkbox" id="perm-edit" class="accent-terracota-600 w-4 h-4 rounded">
+                                <span class="font-medium text-stone-700">Editar pedidos</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
+                                <input type="checkbox" id="perm-delete" class="accent-terracota-600 w-4 h-4 rounded">
+                                <span class="font-medium text-stone-700">Eliminar pedidos</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
+                                <input type="checkbox" id="perm-prices" class="accent-terracota-600 w-4 h-4 rounded">
+                                <span class="font-medium text-stone-700">Cambiar precio en pedido</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
+                                <input type="checkbox" id="perm-export" class="accent-terracota-600 w-4 h-4 rounded">
+                                <span class="font-medium text-stone-700">Exportar Excel (.xlsx)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-1">
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-terracota-600 hover:bg-terracota-700 text-white transition flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Crear Usuario
+                        </button>
+                    </div>
+                </form>
+
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2.5">Usuarios Registrados</h3>
+                    <div id="users-list-container" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- Contenido Pestaña 2: Cambiar Contraseña de Delfina -->
+            <div id="tab-content-password" class="hidden overflow-y-auto pr-1 flex-1">
+                <form id="admin-password-form" class="bg-crema-50 border border-crema-200 rounded-2xl p-5 space-y-4 max-w-md mx-auto">
+                    <div>
+                        <h3 class="text-sm font-bold text-stone-800">Modificar contraseña de Administradora</h3>
+                        <p class="text-xs text-stone-500 mt-0.5">Actualizá tu clave de acceso para el usuario <strong>Delfina</strong>.</p>
+                    </div>
+
+                    <div>
+                        <label for="admin-current-pass" class="block text-xs font-semibold text-stone-600 mb-1">Contraseña actual</label>
+                        <input type="password" id="admin-current-pass" required
+                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label for="admin-new-pass" class="block text-xs font-semibold text-stone-600 mb-1">Nueva contraseña</label>
+                        <input type="password" id="admin-new-pass" required minlength="4" placeholder="Mínimo 4 caracteres"
+                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label for="admin-confirm-pass" class="block text-xs font-semibold text-stone-600 mb-1">Confirmar nueva contraseña</label>
+                        <input type="password" id="admin-confirm-pass" required minlength="4"
+                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                    </div>
+
+                    <div class="pt-1 flex justify-end">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-oliva-800 hover:bg-oliva-900 text-white transition flex items-center gap-1.5">
+                            <i data-lucide="check" class="w-4 h-4"></i> Actualizar Contraseña
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL DE LA APLICACIÓN -->
+    <div id="app-wrapper" class="hidden flex-col min-h-screen flex-1">
+
+    <!-- CABECERA PRINCIPAL -->
+    <header class="bg-oliva-800 text-crema-50 shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-terracota-500 flex items-center justify-center shadow-inner text-white shrink-0">
+                    <i data-lucide="pizza" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none text-white">DELFINA PIZZAS</h1>
+                    <p class="text-xs text-crema-200/80 mt-0.5">Gestión de Clientes y Pedidos</p>
+                </div>
+            </div>
+
+            <!-- Controles de Cabecera -->
+            <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+                <div class="flex items-center bg-oliva-900/70 border border-oliva-700 rounded-xl px-3 py-1.5 text-xs sm:text-sm">
+                    <i data-lucide="calendar" class="w-4 h-4 text-terracota-500 mr-2 shrink-0"></i>
+                    <label for="header-date" class="sr-only">Fecha de jornada</label>
+                    <input type="date" id="header-date" class="bg-transparent text-crema-50 font-medium focus:outline-none cursor-pointer">
+                </div>
+
+                <button id="btn-summary" onclick="toggleSummaryModal(true)" class="flex items-center gap-1.5 bg-oliva-700 hover:bg-oliva-900 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-oliva-700/80">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-terracota-500"></i>
+                    <span>Resumen</span>
+                </button>
+
+                <button id="btn-catalog" onclick="toggleCatalogModal(true)" class="hidden items-center gap-1.5 bg-oliva-700 hover:bg-oliva-900 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-oliva-700/80">
+                    <i data-lucide="book-open" class="w-4 h-4 text-terracota-500"></i>
+                    <span>Catálogo</span>
+                </button>
+
+                <button id="btn-clients" onclick="toggleClientsModal(true)" class="hidden items-center gap-1.5 bg-oliva-700 hover:bg-oliva-900 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-oliva-700/80">
+                    <i data-lucide="contact" class="w-4 h-4 text-terracota-500"></i>
+                    <span>Clientes</span>
+                </button>
+
+                <button id="btn-manage-users" onclick="toggleUsersModal(true)" class="hidden items-center gap-1.5 bg-oliva-700 hover:bg-oliva-900 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-oliva-700/80">
+                    <i data-lucide="users" class="w-4 h-4 text-terracota-500"></i>
+                    <span>Usuarios</span>
+                </button>
+
+                <button id="btn-export-csv" onclick="exportToExcel()" class="flex items-center gap-1.5 bg-terracota-600 hover:bg-terracota-500 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shadow-xs">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Exportar Excel</span>
+                    <span class="sm:hidden">XLSX</span>
+                </button>
+
+                <div class="flex items-center gap-2 pl-2 border-l border-oliva-700">
+                    <div class="hidden md:flex flex-col text-right leading-tight">
+                        <span id="header-user-name" class="text-xs font-bold text-white">Delfina</span>
+                        <span id="header-user-role" class="text-[10px] text-crema-200/80 uppercase tracking-wider">Admin</span>
+                    </div>
+                    <button onclick="logout()" title="Cerrar sesión" class="flex items-center gap-1.5 bg-oliva-900/80 hover:bg-red-700 text-crema-100 hover:text-white px-2.5 py-2 rounded-xl text-xs font-semibold transition border border-oliva-700">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Salir</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- TARJETAS RESUMEN -->
+        <section aria-label="Resumen de Ventas y Producción" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <!-- Total Pagado y Total Adeudado -->
+            <div class="md:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-crema-200 shadow-xs flex flex-col justify-between">
+                <div class="grid grid-cols-2 gap-3 divide-x divide-stone-100">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-oliva-700 flex items-center gap-1">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Total Pagado
+                        </p>
+                        <p id="kpi-total-paid" class="text-xl sm:text-2xl font-extrabold text-oliva-800 mt-1">$0</p>
+                    </div>
+                    <div class="pl-3">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-terracota-600 flex items-center gap-1">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Total Adeudado
+                        </p>
+                        <p id="kpi-total-owed" class="text-xl sm:text-2xl font-extrabold text-terracota-600 mt-1">$0</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-stone-400 mt-2.5 pt-2 border-t border-stone-100">
+                    <span id="kpi-filter-label">Todos los pedidos registrados</span>
+                    <span>Total: <strong id="kpi-total-sales" class="text-stone-600">$0</strong></span>
+                </div>
+            </div>
+
+            <!-- Pedidos -->
+            <div class="md:col-span-2 bg-white rounded-2xl p-4 sm:p-5 border border-crema-200 shadow-xs flex flex-col justify-center">
+                <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Pedidos</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <p id="kpi-total-orders" class="text-2xl sm:text-3xl font-extrabold text-terracota-600">0</p>
+                    <span class="text-xs text-stone-500 font-medium">cargados</span>
+                </div>
+                <p id="kpi-delivery-stats" class="text-[11px] text-stone-500 mt-1">0 entregados</p>
+            </div>
+
+            <!-- Unidades a producir -->
+            <div class="md:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-crema-200 shadow-xs">
+                <div class="flex items-center justify-between mb-2.5">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+                        <i data-lucide="chef-hat" class="w-4 h-4 text-terracota-600"></i>
+                        Total Unidades a Producir
+                    </p>
+                    <span id="kpi-total-units" class="text-xs font-bold bg-crema-100 text-stone-700 px-2.5 py-0.5 rounded-full">0 unid.</span>
+                </div>
+                <div id="production-summary-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            </div>
+        </section>
+
+        <!-- FORMULARIO E HISTORIAL -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- FORMULARIO DE NUEVO / EDITAR PEDIDO -->
+            <section id="order-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-crema-200 shadow-xs overflow-hidden">
+                <div id="form-header" class="bg-crema-100/80 px-5 py-4 border-b border-crema-200 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span id="form-badge-icon" class="w-7 h-7 rounded-lg bg-terracota-600 text-white flex items-center justify-center">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </span>
+                        <h2 id="form-title" class="font-bold text-base text-stone-900">Registrar Nuevo Pedido</h2>
+                    </div>
+                    <button type="button" id="cancel-edit-btn" onclick="cancelEditMode()" class="hidden text-xs font-semibold text-terracota-600 hover:text-terracota-700 bg-terracota-100 px-2.5 py-1 rounded-lg">
+                        Cancelar edición
+                    </button>
+                </div>
+
+                <form id="order-form" class="p-5 space-y-4">
+                    <input type="hidden" id="editing-order-id" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-5">
+                            <label for="order-date" class="block text-xs font-semibold text-stone-600 mb-1">FECHA</label>
+                            <input type="date" id="order-date" required
+                                class="w-full rounded-xl border border-stone-300 bg-crema-50/50 px-3 py-2.5 text-sm font-medium text-stone-800 focus:border-terracota-500 focus:ring-2 focus:ring-terracota-500/20 focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-7 relative">
+                            <label for="order-client" class="block text-xs font-semibold text-stone-600 mb-1">CLIENTE</label>
+                            <div class="relative">
+                                <input type="text" id="order-client" list="clients-datalist" placeholder="Ej: Los Nonos" required autocomplete="off"
+                                    class="w-full rounded-xl border border-stone-300 bg-crema-50/50 pl-3 pr-8 py-2.5 text-sm font-medium text-stone-800 focus:border-terracota-500 focus:ring-2 focus:ring-terracota-500/20 focus:outline-none">
+                                <i data-lucide="user" class="w-4 h-4 text-stone-400 absolute right-3 top-3 pointer-events-none"></i>
+                            </div>
+                            <datalist id="clients-datalist"></datalist>
+                        </div>
+                    </div>
+
+                    <!-- Estado de Pago -->
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1.5">ESTADO DE PAGO</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="order-payment-status" value="paid" class="peer sr-only">
+                                <div class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-stone-300 bg-white text-xs font-bold text-stone-600 peer-checked:bg-oliva-100 peer-checked:border-oliva-700 peer-checked:text-oliva-800 transition">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> Pagado
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="order-payment-status" value="owed" checked class="peer sr-only">
+                                <div class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-stone-300 bg-white text-xs font-bold text-stone-600 peer-checked:bg-terracota-100 peer-checked:border-terracota-600 peer-checked:text-terracota-700 transition">
+                                    <i data-lucide="clock" class="w-4 h-4"></i> Debe
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-stone-400 px-1 pb-1.5 border-b border-stone-100">
+                            <span>Producto</span>
+                            <div class="flex items-center gap-3">
+                                <span class="w-24 text-center">Cant.</span>
+                                <span class="w-24 text-right">Precio Unit.</span>
+                            </div>
+                        </div>
+
+                        <div id="order-products-container" class="divide-y divide-stone-100"></div>
+                    </div>
+
+                    <div class="bg-oliva-800 text-white rounded-2xl p-4 flex items-center justify-between shadow-inner">
+                        <div>
+                            <span class="text-xs uppercase tracking-wider text-crema-200/80 font-semibold block">Total Ventas del Pedido</span>
+                            <span id="order-items-count-preview" class="text-xs text-crema-200/70">0 unidades seleccionadas</span>
+                        </div>
+                        <div class="text-right">
+                            <span id="order-live-total" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">$0</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 pt-1">
+                        <button type="button" onclick="resetOrderForm()" class="px-4 py-3 rounded-xl border border-stone-300 text-stone-600 hover:bg-stone-100 text-sm font-semibold transition">
+                            Limpiar
+                        </button>
+                        <button type="submit" id="submit-order-btn" class="flex-1 bg-terracota-600 hover:bg-terracota-700 text-white py-3 px-5 rounded-xl text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span id="submit-order-text">Guardar Pedido</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- HISTORIAL / PLANILLA DE PEDIDOS -->
+            <section id="orders-table-section" class="lg:col-span-7 bg-white rounded-2xl border border-crema-200 shadow-xs overflow-hidden flex flex-col">
+                <div class="bg-crema-100/80 px-5 py-4 border-b border-crema-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="table-2" class="w-5 h-5 text-oliva-800"></i>
+                        <h2 class="font-bold text-base text-stone-900">Planilla de Pedidos</h2>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative flex-1 sm:flex-initial">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-2.5"></i>
+                            <input type="text" id="filter-client" placeholder="Buscar cliente..."
+                                class="w-full sm:w-32 rounded-xl border border-stone-300 bg-white pl-8 pr-3 py-1.5 text-xs font-medium text-stone-700 focus:border-terracota-500 focus:outline-none">
+                        </div>
+                        <input type="date" id="filter-date" title="Filtrar por fecha"
+                            class="rounded-xl border border-stone-300 bg-white px-2 py-1.5 text-xs font-medium text-stone-700 focus:border-terracota-500 focus:outline-none">
+                        <select id="filter-status" title="Filtrar por entrega"
+                            class="rounded-xl border border-stone-300 bg-white px-2 py-1.5 text-xs font-medium text-stone-700 focus:border-terracota-500 focus:outline-none">
+                            <option value="all">Entrega: Todos</option>
+                            <option value="pending">Pendientes</option>
+                            <option value="delivered">Entregados</option>
+                        </select>
+                        <select id="filter-payment" title="Filtrar por pago"
+                            class="rounded-xl border border-stone-300 bg-white px-2 py-1.5 text-xs font-medium text-stone-700 focus:border-terracota-500 focus:outline-none">
+                            <option value="all">Pago: Todos</option>
+                            <option value="paid">Pagados</option>
+                            <option value="owed">Adeudados</option>
+                        </select>
+                        <button type="button" id="clear-filters-btn" onclick="clearFilters()" class="hidden text-xs font-semibold text-terracota-600 hover:underline px-1">
+                            Limpiar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-crema-50 border-b border-crema-200 text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                                <th class="py-3 px-3">Fecha</th>
+                                <th class="py-3 px-3">Cliente</th>
+                                <th class="py-3 px-3">Detalle</th>
+                                <th class="py-3 px-3 text-right">Ventas</th>
+                                <th class="py-3 px-3 text-center">Pago</th>
+                                <th class="py-3 px-3 text-center">Entrega</th>
+                                <th class="py-3 px-3 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body" class="divide-y divide-stone-100 text-sm"></tbody>
+                    </table>
+                </div>
+
+                <div id="empty-state" class="hidden py-12 px-4 text-center">
+                    <div class="w-12 h-12 rounded-full bg-crema-100 text-stone-400 flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+                    </div>
+                    <p class="text-sm font-semibold text-stone-700">No se encontraron pedidos</p>
+                    <p class="text-xs text-stone-500 mt-1">Registrá un nuevo pedido desde el formulario o limpiá los filtros activos.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between text-xs text-stone-400 border-t border-crema-200/70 mt-8">
+        <p>DELFINA PIZZAS &bull; Sistema de Gestión Local (Datos guardados automáticamente en este navegador)</p>
+        <button id="btn-reset-demo" onclick="confirmResetDemoData()" class="mt-2 sm:mt-0 hover:text-terracota-600 underline transition">
+            Restaurar datos de ejemplo de la planilla
+        </button>
+    </footer>
+
+    </div>
+
+    <script>
+        /**
+         * ESTADO Y CONFIGURACIÓN INICIAL
+         */
+        const STORAGE_KEYS = {
+            PRODUCTS: 'delfina_pizzas_products_v1',
+            ORDERS: 'delfina_pizzas_orders_v1',
+            CLIENTS: 'delfina_pizzas_clients_v1',
+            USERS: 'delfina_pizzas_users_v1',
+            SESSION: 'delfina_pizzas_session_v1'
+        };
+
+        const DEFAULT_USERS = [
+            {
+                id: 'admin-delfina',
+                username: 'Delfina',
+                password: '12345678',
+                role: 'admin',
+                permissions: {
+                    createOrders: true,
+                    deliverOrders: true,
+                    manageClients: true,
+                    manageCatalog: true,
+                    editOrders: true,
+                    deleteOrders: true,
+                    editOrderPrices: true,
+                    exportCSV: true
+                }
+            }
+        ];
+
+        const DEFAULT_PRODUCTS = [
+            { id: 'muzza', name: 'Pizza Muzza', basePrice: 4000, isCore: true },
+            { id: 'jamon', name: 'Pizza Jamón', basePrice: 4500, isCore: true },
+            { id: 'huevo', name: 'Pizza Huevo', basePrice: 4500, isCore: true },
+            { id: 'pizzetas', name: 'Pizzetas', basePrice: 3800, isCore: true }
+        ];
+
+        const DEFAULT_CLIENTS = [
+            {
+                id: 'cli-initial-1',
+                name: 'Los Nonos',
+                phone: '',
+                address: '',
+                notes: 'Cliente inicial de ejemplo'
+            }
+        ];
+
+        const DEFAULT_ORDERS = [
+            {
+                id: 'ord-initial-1',
+                date: '2026-12-04',
+                client: 'Los Nonos',
+                items: {
+                    muzza: { qty: 4, price: 4000 },
+                    jamon: { qty: 4, price: 4500 },
+                    huevo: { qty: 2, price: 4500 },
+                    pizzetas: { qty: 3, price: 3800 }
+                },
+                total: 54400,
+                paid: false,
+                delivered: false,
+                deliveredBy: null,
+                deliveredAt: null,
+                createdBy: 'Delfina'
+            }
+        ];
+
+        let products = [];
+        let orders = [];
+        let clients = [];
+        let users = [];
+        let currentUser = null;
+        let currentFormQuantities = {};
+        let currentFormPrices = {};
+        let activeSummaryTab = 'day';
+
+        /**
+         * FORMATEADORES
+         */
+        function formatARS(amount) {
+            return '$' + Number(amount || 0).toLocaleString('es-AR', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            });
+        }
+
+        function formatDateAR(isoDate) {
+            if (!isoDate) return '';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        /**
+         * PERSISTENCIA EN LOCALSTORAGE
+         */
+        function loadState() {
+            try {
+                const savedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+                const savedOrders = localStorage.getItem(STORAGE_KEYS.ORDERS);
+                const savedClients = localStorage.getItem(STORAGE_KEYS.CLIENTS);
+                const savedUsers = localStorage.getItem(STORAGE_KEYS.USERS);
+                const savedSessionId = localStorage.getItem(STORAGE_KEYS.SESSION);
+
+                products = savedProducts ? JSON.parse(savedProducts) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                orders = savedOrders ? JSON.parse(savedOrders) : JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+                clients = savedClients ? JSON.parse(savedClients) : JSON.parse(JSON.stringify(DEFAULT_CLIENTS));
+                users = savedUsers ? JSON.parse(savedUsers) : JSON.parse(JSON.stringify(DEFAULT_USERS));
+
+                if (!users.some(u => u.role === 'admin')) {
+                    users.unshift(JSON.parse(JSON.stringify(DEFAULT_USERS[0])));
+                    saveUsers();
+                }
+
+                if (savedSessionId) {
+                    currentUser = users.find(u => u.id === savedSessionId) || null;
+                }
+            } catch (e) {
+                console.error('Error al leer localStorage:', e);
+                products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+                clients = JSON.parse(JSON.stringify(DEFAULT_CLIENTS));
+                users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+                currentUser = null;
+            }
+        }
+
+        function saveUsers() {
+            try { localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users)); }
+            catch (e) { showToast('No se pudieron guardar los usuarios en el navegador', 'error'); }
+        }
+
+        function saveClients() {
+            try { localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(clients)); }
+            catch (e) { showToast('No se pudieron guardar los clientes en el navegador', 'error'); }
+        }
+
+        function saveSession(userId) {
+            try {
+                if (userId) localStorage.setItem(STORAGE_KEYS.SESSION, userId);
+                else localStorage.removeItem(STORAGE_KEYS.SESSION);
+            } catch (e) { console.error('Error al guardar sesión:', e); }
+        }
+
+        function saveProducts() {
+            try { localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products)); }
+            catch (e) { showToast('No se pudieron guardar los productos en el navegador', 'error'); }
+        }
+
+        function saveOrders() {
+            try { localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders)); }
+            catch (e) { showToast('No se pudieron guardar los pedidos en el navegador', 'error'); }
+        }
+
+        /**
+         * CONTROL DE ACCESO, ROLES Y PERMISOS
+         */
+        function isAdmin() {
+            return currentUser && currentUser.role === 'admin';
+        }
+
+        function hasPermission(permKey) {
+            if (!currentUser) return false;
+            if (currentUser.role === 'admin') return true;
+            return Boolean(currentUser.permissions && currentUser.permissions[permKey]);
+        }
+
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.innerHTML = isHidden
+                ? '<i data-lucide="eye-off" class="w-4 h-4"></i>'
+                : '<i data-lucide="eye" class="w-4 h-4"></i>';
+            lucide.createIcons();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('login-username').value.trim();
+            const passwordInput = document.getElementById('login-password').value;
+            const errorBox = document.getElementById('login-error');
+
+            const matchedUser = users.find(
+                u => u.username.toLowerCase() === usernameInput.toLowerCase() && u.password === passwordInput
+            );
+
+            if (!matchedUser) {
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+            currentUser = matchedUser;
+            saveSession(currentUser.id);
+            document.getElementById('login-form').reset();
+
+            updateAuthView();
+            showToast(`¡Bienvenido/a, ${currentUser.username}!`);
+        }
+
+        function logout() {
+            currentUser = null;
+            saveSession(null);
+            toggleCatalogModal(false);
+            toggleClientsModal(false);
+            toggleSummaryModal(false);
+            toggleUsersModal(false);
+            resetOrderForm();
+            updateAuthView();
+            showToast('Sesión cerrada.');
+        }
+
+        function updateAuthView() {
+            const loginScreen = document.getElementById('login-screen');
+            const appWrapper = document.getElementById('app-wrapper');
+
+            if (!currentUser) {
+                loginScreen.classList.remove('hidden');
+                appWrapper.classList.add('hidden');
+                appWrapper.classList.remove('flex');
+                document.getElementById('login-username').focus();
+                lucide.createIcons();
+                return;
+            }
+
+            loginScreen.classList.add('hidden');
+            appWrapper.classList.remove('hidden');
+            appWrapper.classList.add('flex');
+
+            applyPermissionsToUI();
+            resetFormValuesToBase();
+            renderAll();
+            lucide.createIcons();
+        }
+
+        function applyPermissionsToUI() {
+            if (!currentUser) return;
+
+            const adminMode = isAdmin();
+
+            document.getElementById('header-user-name').textContent = currentUser.username;
+            document.getElementById('header-user-role').textContent = adminMode ? 'Administradora' : 'Usuario';
+
+            const btnCatalog = document.getElementById('btn-catalog');
+            const canManageCatalog = hasPermission('manageCatalog');
+            btnCatalog.classList.toggle('hidden', !canManageCatalog);
+            btnCatalog.classList.toggle('flex', canManageCatalog);
+
+            const btnClients = document.getElementById('btn-clients');
+            const canManageClients = hasPermission('manageClients');
+            btnClients.classList.toggle('hidden', !canManageClients);
+            btnClients.classList.toggle('flex', canManageClients);
+
+            const btnManageUsers = document.getElementById('btn-manage-users');
+            const btnResetDemo = document.getElementById('btn-reset-demo');
+            btnManageUsers.classList.toggle('hidden', !adminMode);
+            btnManageUsers.classList.toggle('flex', adminMode);
+            btnResetDemo.classList.toggle('hidden', !adminMode);
+
+            const btnExport = document.getElementById('btn-export-csv');
+            const canExport = hasPermission('exportCSV');
+            btnExport.classList.toggle('hidden', !canExport);
+            btnExport.classList.toggle('flex', canExport);
+
+            const formSection = document.getElementById('order-form-section');
+            const tableSection = document.getElementById('orders-table-section');
+            const canCreate = hasPermission('createOrders');
+            const isEditing = Boolean(document.getElementById('editing-order-id').value);
+
+            if (canCreate || isEditing) {
+                formSection.classList.remove('hidden');
+                tableSection.classList.remove('lg:col-span-12');
+                tableSection.classList.add('lg:col-span-7');
+            } else {
+                formSection.classList.add('hidden');
+                tableSection.classList.remove('lg:col-span-7');
+                tableSection.classList.add('lg:col-span-12');
+            }
+        }
+
+        /**
+         * INICIALIZACIÓN
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+
+            const today = getTodayISO();
+            const headerDateInput = document.getElementById('header-date');
+            const orderDateInput = document.getElementById('order-date');
+            headerDateInput.value = today;
+            orderDateInput.value = today;
+
+            headerDateInput.addEventListener('change', (e) => {
+                if (!document.getElementById('editing-order-id').value) {
+                    orderDateInput.value = e.target.value;
+                }
+            });
+
+            document.getElementById('filter-client').addEventListener('input', renderAll);
+            document.getElementById('filter-date').addEventListener('change', renderAll);
+            document.getElementById('filter-status').addEventListener('change', renderAll);
+            document.getElementById('filter-payment').addEventListener('change', renderAll);
+
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            document.getElementById('order-form').addEventListener('submit', handleOrderSubmit);
+            document.getElementById('add-catalog-product-form').addEventListener('submit', handleAddCatalogProduct);
+            document.getElementById('base-prices-form').addEventListener('submit', handleBasePricesSubmit);
+            document.getElementById('create-client-form').addEventListener('submit', handleSaveClient);
+            document.getElementById('create-user-form').addEventListener('submit', handleCreateUser);
+            document.getElementById('admin-password-form').addEventListener('submit', handleAdminPasswordChange);
+
+            updateAuthView();
+        });
+
+        /**
+         * GESTIÓN DEL FORMULARIO DE PEDIDO
+         */
+        function resetFormValuesToBase() {
+            currentFormQuantities = {};
+            currentFormPrices = {};
+            products.forEach(p => {
+                currentFormQuantities[p.id] = 0;
+                currentFormPrices[p.id] = p.basePrice;
+            });
+        }
+
+        function renderOrderFormProducts() {
+            const container = document.getElementById('order-products-container');
+            container.innerHTML = '';
+
+            const canEditPrices = hasPermission('editOrderPrices');
+
+            products.forEach(prod => {
+                const qty = currentFormQuantities[prod.id] ?? 0;
+                const price = currentFormPrices[prod.id] ?? prod.basePrice;
+                const isActive = qty > 0;
+
+                const row = document.createElement('div');
+                row.className = `py-3 px-1 flex items-center justify-between gap-2 transition-colors rounded-lg ${isActive ? 'bg-terracota-100/40' : ''}`;
+
+                row.innerHTML = `
+                    <div class="min-w-0 flex-1 pr-1">
+                        <span class="font-semibold text-sm text-stone-800 truncate block">${prod.name}</span>
+                        <span class="text-[11px] text-stone-400">Base: ${formatARS(prod.basePrice)}</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                        <div class="flex items-center border border-stone-300 rounded-xl bg-white overflow-hidden shadow-2xs">
+                            <button type="button" onclick="adjustQty('${prod.id}', -1)" aria-label="Restar ${prod.name}"
+                                class="w-8 h-8 flex items-center justify-center text-stone-600 hover:bg-crema-100 active:bg-crema-200 font-bold text-base select-none transition">
+                                −
+                            </button>
+                            <input type="number" min="0" step="1" value="${qty}"
+                                data-qty-id="${prod.id}"
+                                onchange="setQty('${prod.id}', this.value)"
+                                oninput="setQty('${prod.id}', this.value)"
+                                class="w-9 text-center text-sm font-bold text-stone-900 focus:outline-none bg-transparent">
+                            <button type="button" onclick="adjustQty('${prod.id}', 1)" aria-label="Sumar ${prod.name}"
+                                class="w-8 h-8 flex items-center justify-center text-terracota-600 hover:bg-terracota-100 active:bg-terracota-200 font-bold text-base select-none transition">
+                                +
+                            </button>
+                        </div>
+
+                        <div class="relative w-24">
+                            <span class="absolute left-2.5 top-2 text-xs font-semibold text-stone-400">$</span>
+                            <input type="number" min="0" step="100" value="${price}"
+                                data-price-id="${prod.id}"
+                                ${canEditPrices ? `oninput="setPrice('${prod.id}', this.value)"` : 'readonly'}
+                                class="w-full rounded-xl border ${canEditPrices ? 'border-stone-300 bg-white text-stone-800 focus:border-terracota-500' : 'border-stone-200 bg-stone-100 text-stone-500 cursor-not-allowed'} pl-6 pr-2 py-1.5 text-right text-sm font-semibold focus:outline-none">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            lucide.createIcons();
+            updateLiveTotal();
+        }
+
+        function adjustQty(prodId, delta) {
+            const current = parseInt(currentFormQuantities[prodId] || 0, 10);
+            const next = Math.max(0, current + delta);
+            currentFormQuantities[prodId] = next;
+            renderOrderFormProducts();
+        }
+
+        function setQty(prodId, val) {
+            const parsed = Math.max(0, parseInt(val || 0, 10));
+            currentFormQuantities[prodId] = isNaN(parsed) ? 0 : parsed;
+            updateLiveTotal();
+        }
+
+        function setPrice(prodId, val) {
+            const parsed = Math.max(0, parseFloat(val || 0));
+            currentFormPrices[prodId] = isNaN(parsed) ? 0 : parsed;
+            updateLiveTotal();
+        }
+
+        function calculateOrderTotal(quantitiesMap, pricesMap) {
+            let total = 0;
+            let totalUnits = 0;
+            products.forEach(p => {
+                const q = Number(quantitiesMap[p.id] || 0);
+                const pr = Number(pricesMap[p.id] || 0);
+                total += q * pr;
+                totalUnits += q;
+            });
+            return { total, totalUnits };
+        }
+
+        function updateLiveTotal() {
+            const { total, totalUnits } = calculateOrderTotal(currentFormQuantities, currentFormPrices);
+            document.getElementById('order-live-total').textContent = formatARS(total);
+            document.getElementById('order-items-count-preview').textContent =
+                totalUnits === 1 ? '1 unidad seleccionada' : `${totalUnits} unidades seleccionadas`;
+        }
+
+        function getSelectedPaymentStatus() {
+            const selected = document.querySelector('input[name="order-payment-status"]:checked');
+            return selected ? selected.value === 'paid' : false;
+        }
+
+        function setSelectedPaymentStatus(isPaid) {
+            const value = isPaid ? 'paid' : 'owed';
+            const radio = document.querySelector(`input[name="order-payment-status"][value="${value}"]`);
+            if (radio) radio.checked = true;
+        }
+
+        function handleOrderSubmit(e) {
+            e.preventDefault();
+
+            const editingId = document.getElementById('editing-order-id').value;
+            if (editingId && !hasPermission('editOrders')) {
+                showToast('No tenés permiso para editar pedidos.', 'error');
+                return;
+            }
+            if (!editingId && !hasPermission('createOrders')) {
+                showToast('No tenés permiso para crear pedidos.', 'error');
+                return;
+            }
+
+            const dateVal = document.getElementById('order-date').value;
+            const clientVal = document.getElementById('order-client').value.trim();
+            const isPaid = getSelectedPaymentStatus();
+
+            if (!dateVal || !clientVal) {
+                showToast('Completá la fecha y el nombre del cliente.', 'error');
+                return;
+            }
+
+            const { total, totalUnits } = calculateOrderTotal(currentFormQuantities, currentFormPrices);
+
+            if (totalUnits <= 0) {
+                showToast('Agregá al menos 1 producto al pedido.', 'error');
+                return;
+            }
+
+            const itemsSnapshot = {};
+            products.forEach(p => {
+                itemsSnapshot[p.id] = {
+                    qty: Number(currentFormQuantities[p.id] || 0),
+                    price: Number(currentFormPrices[p.id] ?? p.basePrice)
+                };
+            });
+
+            if (editingId) {
+                const idx = orders.findIndex(o => o.id === editingId);
+                if (idx !== -1) {
+                    orders[idx] = {
+                        ...orders[idx],
+                        date: dateVal,
+                        client: clientVal,
+                        items: itemsSnapshot,
+                        total: total,
+                        paid: isPaid
+                    };
+                    showToast(`Pedido de "${clientVal}" actualizado.`);
+                }
+                cancelEditMode(false);
+            } else {
+                const newOrder = {
+                    id: 'ord-' + Date.now(),
+                    date: dateVal,
+                    client: clientVal,
+                    items: itemsSnapshot,
+                    total: total,
+                    paid: isPaid,
+                    delivered: false,
+                    deliveredBy: null,
+                    deliveredAt: null,
+                    createdBy: currentUser ? currentUser.username : 'Sistema'
+                };
+                orders.unshift(newOrder);
+                showToast(`Pedido de "${clientVal}" guardado (${formatARS(total)}).`);
+            }
+
+            saveOrders();
+            resetOrderForm();
+            applyPermissionsToUI();
+            renderAll();
+        }
+
+        function resetOrderForm() {
+            document.getElementById('editing-order-id').value = '';
+            document.getElementById('order-client').value = '';
+            document.getElementById('order-date').value = document.getElementById('header-date').value || getTodayISO();
+            setSelectedPaymentStatus(false);
+
+            document.getElementById('form-title').textContent = 'Registrar Nuevo Pedido';
+            document.getElementById('submit-order-text').textContent = 'Guardar Pedido';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            document.getElementById('form-badge-icon').className = 'w-7 h-7 rounded-lg bg-terracota-600 text-white flex items-center justify-center';
+            document.getElementById('form-badge-icon').innerHTML = '<i data-lucide="plus" class="w-4 h-4"></i>';
+
+            resetFormValuesToBase();
+            renderOrderFormProducts();
+        }
+
+        function editOrder(orderId) {
+            if (!hasPermission('editOrders')) {
+                showToast('No tenés permiso para editar pedidos.', 'error');
+                return;
+            }
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            document.getElementById('editing-order-id').value = order.id;
+            document.getElementById('order-date').value = order.date;
+            document.getElementById('order-client').value = order.client;
+            setSelectedPaymentStatus(Boolean(order.paid));
+
+            products.forEach(p => {
+                const item = order.items[p.id];
+                currentFormQuantities[p.id] = item ? Number(item.qty || 0) : 0;
+                currentFormPrices[p.id] = item ? Number(item.price ?? p.basePrice) : p.basePrice;
+            });
+
+            document.getElementById('form-title').textContent = 'Editando Pedido';
+            document.getElementById('submit-order-text').textContent = 'Actualizar Pedido';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('form-badge-icon').className = 'w-7 h-7 rounded-lg bg-oliva-800 text-white flex items-center justify-center';
+            document.getElementById('form-badge-icon').innerHTML = '<i data-lucide="pencil" class="w-4 h-4"></i>';
+
+            applyPermissionsToUI();
+            renderOrderFormProducts();
+            document.getElementById('order-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function cancelEditMode(reset = true) {
+            if (reset) {
+                resetOrderForm();
+                applyPermissionsToUI();
+            }
+        }
+
+        function toggleOrderPaid(orderId) {
+            if (!hasPermission('deliverOrders') && !hasPermission('editOrders')) {
+                showToast('No tenés permiso para cambiar el estado de pago.', 'error');
+                return;
+            }
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            order.paid = !order.paid;
+            saveOrders();
+            renderAll();
+            showToast(`Pedido de "${order.client}" marcado como ${order.paid ? 'PAGADO' : 'DEBE'}.`);
+        }
+
+        function toggleOrderDelivered(orderId) {
+            if (!hasPermission('deliverOrders')) {
+                showToast('No tenés permiso para confirmar entregas.', 'error');
+                return;
+            }
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            if (!order.delivered) {
+                order.delivered = true;
+                order.deliveredBy = currentUser ? currentUser.username : 'Usuario';
+                const now = new Date();
+                order.deliveredAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                saveOrders();
+                renderAll();
+                showToast(`Pedido de "${order.client}" marcado como ENTREGADO.`);
+            } else {
+                openConfirmModal(
+                    'Marcar como pendiente',
+                    `¿Querés volver el pedido de "${order.client}" al estado Pendiente?`,
+                    () => {
+                        order.delivered = false;
+                        order.deliveredBy = null;
+                        order.deliveredAt = null;
+                        saveOrders();
+                        renderAll();
+                        showToast(`Pedido de "${order.client}" marcado como pendiente.`);
+                    }
+                );
+            }
+        }
+
+        function deleteOrder(orderId) {
+            if (!hasPermission('deleteOrders')) {
+                showToast('No tenés permiso para eliminar pedidos.', 'error');
+                return;
+            }
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            openConfirmModal(
+                'Eliminar pedido',
+                `¿Querés eliminar el pedido de "${order.client}" del ${formatDateAR(order.date)} por ${formatARS(order.total)}?`,
+                () => {
+                    orders = orders.filter(o => o.id !== orderId);
+                    if (document.getElementById('editing-order-id').value === orderId) {
+                        resetOrderForm();
+                        applyPermissionsToUI();
+                    }
+                    saveOrders();
+                    renderAll();
+                    showToast('Pedido eliminado.');
+                }
+            );
+        }
+
+        /**
+         * MENÚ DE CATÁLOGO
+         */
+        function toggleCatalogModal(show) {
+            if (show && !hasPermission('manageCatalog')) {
+                showToast('No tenés permiso para modificar el catálogo.', 'error');
+                return;
+            }
+            const modal = document.getElementById('catalog-modal');
+            if (show) {
+                renderCatalogModalList();
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                lucide.createIcons();
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function renderCatalogModalList() {
+            const container = document.getElementById('base-prices-list');
+            container.innerHTML = '';
+
+            products.forEach(prod => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between gap-2 bg-crema-50 p-3 rounded-xl border border-crema-200';
+                div.innerHTML = `
+                    <label for="base-price-input-${prod.id}" class="font-semibold text-sm text-stone-800 truncate flex-1">${prod.name}</label>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="relative w-28 sm:w-32">
+                            <span class="absolute left-3 top-2 text-xs font-bold text-stone-400">$</span>
+                            <input type="number" id="base-price-input-${prod.id}" data-prod-id="${prod.id}"
+                                value="${prod.basePrice}" min="0" step="100" required
+                                class="w-full rounded-xl border border-stone-300 bg-white pl-7 pr-3 py-1.5 text-right text-sm font-bold text-stone-900 focus:border-terracota-500 focus:outline-none">
+                        </div>
+                        <button type="button" onclick="removeCatalogProduct('${prod.id}')" title="Quitar del catálogo"
+                            class="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        function handleAddCatalogProduct(e) {
+            e.preventDefault();
+            if (!hasPermission('manageCatalog')) {
+                showToast('No tenés permiso para agregar productos.', 'error');
+                return;
+            }
+
+            const nameInput = document.getElementById('catalog-new-name');
+            const priceInput = document.getElementById('catalog-new-price');
+            const name = nameInput.value.trim();
+            const price = Math.max(0, parseFloat(priceInput.value || 0));
+
+            if (!name) {
+                showToast('Ingresá el nombre del producto.', 'error');
+                return;
+            }
+
+            if (products.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                showToast(`El producto "${name}" ya existe en el catálogo.`, 'error');
+                return;
+            }
+
+            const newId = 'prod-' + Date.now();
+            products.push({
+                id: newId,
+                name: name,
+                basePrice: isNaN(price) ? 0 : price,
+                isCore: false
+            });
+
+            currentFormQuantities[newId] = 0;
+            currentFormPrices[newId] = isNaN(price) ? 0 : price;
+
+            saveProducts();
+            document.getElementById('add-catalog-product-form').reset();
+            renderCatalogModalList();
+            renderAll();
+            showToast(`"${name}" agregado al catálogo.`);
+        }
+
+        function removeCatalogProduct(prodId) {
+            if (!hasPermission('manageCatalog')) return;
+            if (products.length <= 1) {
+                showToast('Debe quedar al menos un producto en el catálogo.', 'error');
+                return;
+            }
+
+            const prod = products.find(p => p.id === prodId);
+            if (!prod) return;
+
+            openConfirmModal(
+                'Quitar producto del catálogo',
+                `¿Querés quitar "${prod.name}" del catálogo? (Los pedidos ya guardados conservarán su monto total).`,
+                () => {
+                    products = products.filter(p => p.id !== prodId);
+                    delete currentFormQuantities[prodId];
+                    delete currentFormPrices[prodId];
+                    saveProducts();
+                    renderCatalogModalList();
+                    renderAll();
+                    showToast(`Producto "${prod.name}" quitado del catálogo.`);
+                }
+            );
+        }
+
+        function handleBasePricesSubmit(e) {
+            e.preventDefault();
+            if (!hasPermission('manageCatalog')) {
+                showToast('No tenés permiso para modificar precios.', 'error');
+                return;
+            }
+
+            const inputs = document.querySelectorAll('#base-prices-list input[data-prod-id]');
+            inputs.forEach(input => {
+                const id = input.getAttribute('data-prod-id');
+                const newPrice = Math.max(0, parseFloat(input.value || 0));
+                const prod = products.find(p => p.id === id);
+                if (prod) {
+                    prod.basePrice = isNaN(newPrice) ? 0 : newPrice;
+                    if (!document.getElementById('editing-order-id').value) {
+                        currentFormPrices[id] = prod.basePrice;
+                    }
+                }
+            });
+
+            saveProducts();
+            renderOrderFormProducts();
+            toggleCatalogModal(false);
+            showToast('Precios del catálogo actualizados.');
+        }
+
+        function resetDefaultPrices() {
+            if (!hasPermission('manageCatalog')) return;
+            DEFAULT_PRODUCTS.forEach(def => {
+                const existing = products.find(p => p.id === def.id);
+                if (existing) existing.basePrice = def.basePrice;
+            });
+            saveProducts();
+            renderCatalogModalList();
+            if (!document.getElementById('editing-order-id').value) {
+                resetFormValuesToBase();
+                renderOrderFormProducts();
+            }
+            showToast('Precios base restaurados a valores iniciales.');
+        }
+
+        /**
+         * MENÚ DE REGISTRO Y EDICIÓN DE CLIENTES
+         */
+        function toggleClientsModal(show) {
+            if (show && !hasPermission('manageClients')) {
+                showToast('No tenés permiso para gestionar clientes.', 'error');
+                return;
+            }
+            const modal = document.getElementById('clients-modal');
+            if (show) {
+                cancelClientEdit();
+                renderClientsList();
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                lucide.createIcons();
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function handleSaveClient(e) {
+            e.preventDefault();
+            if (!hasPermission('manageClients')) {
+                showToast('No tenés permiso para gestionar clientes.', 'error');
+                return;
+            }
+
+            const editingId = document.getElementById('editing-client-id').value;
+            const name = document.getElementById('client-name-input').value.trim();
+            const phone = document.getElementById('client-phone-input').value.trim();
+            const address = document.getElementById('client-address-input').value.trim();
+            const notes = document.getElementById('client-notes-input').value.trim();
+
+            if (!name) {
+                showToast('Ingresá el nombre del cliente.', 'error');
+                return;
+            }
+
+            const duplicate = clients.some(
+                c => c.id !== editingId && c.name.toLowerCase() === name.toLowerCase()
+            );
+            if (duplicate) {
+                showToast(`Ya existe otro cliente con el nombre "${name}".`, 'error');
+                return;
+            }
+
+            if (editingId) {
+                const idx = clients.findIndex(c => c.id === editingId);
+                if (idx !== -1) {
+                    clients[idx] = { ...clients[idx], name, phone, address, notes };
+                    showToast(`Cliente "${name}" actualizado.`);
+                }
+                cancelClientEdit();
+            } else {
+                clients.unshift({
+                    id: 'cli-' + Date.now(),
+                    name,
+                    phone,
+                    address,
+                    notes
+                });
+                document.getElementById('create-client-form').reset();
+                showToast(`Cliente "${name}" registrado.`);
+            }
+
+            saveClients();
+            renderClientsList();
+            updateClientsDatalist();
+        }
+
+        function editClient(clientId) {
+            if (!hasPermission('manageClients')) return;
+            const target = clients.find(c => c.id === clientId);
+            if (!target) return;
+
+            document.getElementById('editing-client-id').value = target.id;
+            document.getElementById('client-name-input').value = target.name || '';
+            document.getElementById('client-phone-input').value = target.phone || '';
+            document.getElementById('client-address-input').value = target.address || '';
+            document.getElementById('client-notes-input').value = target.notes || '';
+
+            document.getElementById('client-form-heading').innerHTML = '<i data-lucide="pencil" class="w-4 h-4 text-oliva-800"></i> Editando Cliente';
+            document.getElementById('client-submit-text').textContent = 'Guardar Cambios';
+            document.getElementById('cancel-client-edit-btn').classList.remove('hidden');
+            document.getElementById('client-name-input').focus();
+            lucide.createIcons();
+        }
+
+        function cancelClientEdit() {
+            document.getElementById('editing-client-id').value = '';
+            document.getElementById('create-client-form').reset();
+            document.getElementById('client-form-heading').innerHTML = '<i data-lucide="user-plus" class="w-4 h-4 text-terracota-600"></i> Registrar Nuevo Cliente';
+            document.getElementById('client-submit-text').textContent = 'Guardar Cliente';
+            document.getElementById('cancel-client-edit-btn').classList.add('hidden');
+            lucide.createIcons();
+        }
+
+        function renderClientsList() {
+            const container = document.getElementById('clients-list-container');
+            const badge = document.getElementById('clients-count-badge');
+            container.innerHTML = '';
+
+            badge.textContent = clients.length === 1 ? '1 cliente' : `${clients.length} clientes`;
+
+            if (clients.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-6 bg-stone-50 rounded-2xl border border-stone-200 text-xs text-stone-500">
+                        Todavía no hay clientes registrados.
+                    </div>
+                `;
+                return;
+            }
+
+            clients.forEach(c => {
+                const card = document.createElement('div');
+                card.className = 'bg-white border border-stone-200 rounded-2xl p-3.5 flex items-start justify-between gap-3 shadow-2xs';
+                card.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <p class="font-bold text-sm text-stone-900 truncate">${c.name}</p>
+                        <div class="flex flex-wrap gap-x-3 gap-y-1 mt-1 text-xs text-stone-500">
+                            ${c.phone ? `<span class="inline-flex items-center gap-1"><i data-lucide="phone" class="w-3 h-3 text-terracota-600"></i> ${c.phone}</span>` : ''}
+                            ${c.address ? `<span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3 text-oliva-700"></i> ${c.address}</span>` : ''}
+                        </div>
+                        ${c.notes ? `<p class="text-[11px] text-stone-400 mt-1 italic">${c.notes}</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="editClient('${c.id}')" title="Editar cliente"
+                            class="p-1.5 text-stone-400 hover:text-oliva-800 hover:bg-oliva-100 rounded-lg transition">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="deleteClient('${c.id}')" title="Eliminar cliente"
+                            class="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        function deleteClient(clientId) {
+            if (!hasPermission('manageClients')) return;
+            const target = clients.find(c => c.id === clientId);
+            if (!target) return;
+
+            openConfirmModal(
+                'Eliminar cliente',
+                `¿Querés eliminar a "${target.name}" de la lista de clientes? (Sus pedidos anteriores seguirán en la planilla).`,
+                () => {
+                    clients = clients.filter(c => c.id !== clientId);
+                    if (document.getElementById('editing-client-id').value === clientId) {
+                        cancelClientEdit();
+                    }
+                    saveClients();
+                    renderClientsList();
+                    updateClientsDatalist();
+                    showToast(`Cliente "${target.name}" eliminado.`);
+                }
+            );
+        }
+
+        /**
+         * RESUMEN POR DÍA, SEMANA Y MES
+         */
+        function toggleSummaryModal(show) {
+            const modal = document.getElementById('summary-modal');
+            if (show) {
+                switchSummaryTab(activeSummaryTab);
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                lucide.createIcons();
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function switchSummaryTab(tab) {
+            activeSummaryTab = tab;
+            ['day', 'week', 'month'].forEach(t => {
+                const btn = document.getElementById(`summary-tab-${t}`);
+                btn.className = t === tab
+                    ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-oliva-800 text-white transition'
+                    : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition';
+            });
+            renderSummaryList(tab);
+        }
+
+        function getWeekRange(isoDate) {
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const date = new Date(y, m - 1, d);
+            const dayOfWeek = date.getDay();
+            const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+
+            const monday = new Date(date);
+            monday.setDate(date.getDate() + diffToMonday);
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+
+            const toISO = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+            const key = toISO(monday);
+            const label = `Semana ${formatDateAR(toISO(monday))} al ${formatDateAR(toISO(sunday))}`;
+            return { key, label };
+        }
+
+        function formatMonthAR(ymKey) {
+            const [y, m] = ymKey.split('-').map(Number);
+            const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            return `${months[(m || 1) - 1]} ${y}`;
+        }
+
+        function renderSummaryList(periodType) {
+            const container = document.getElementById('summary-content-list');
+            container.innerHTML = '';
+
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 bg-stone-50 rounded-2xl border border-stone-200 text-sm text-stone-500">
+                        Todavía no hay pedidos registrados para resumir.
+                    </div>
+                `;
+                return;
+            }
+
+            const groups = {};
+
+            orders.forEach(order => {
+                if (!order.date) return;
+                let key = order.date;
+                let label = formatDateAR(order.date);
+
+                if (periodType === 'week') {
+                    const wk = getWeekRange(order.date);
+                    key = wk.key;
+                    label = wk.label;
+                } else if (periodType === 'month') {
+                    key = order.date.slice(0, 7);
+                    label = formatMonthAR(key);
+                }
+
+                if (!groups[key]) {
+                    groups[key] = {
+                        key,
+                        label,
+                        orderCount: 0,
+                        deliveredCount: 0,
+                        total: 0,
+                        paid: 0,
+                        owed: 0,
+                        totalUnits: 0
+                    };
+                }
+
+                const g = groups[key];
+                const amt = Number(order.total || 0);
+                g.orderCount += 1;
+                if (order.delivered) g.deliveredCount += 1;
+                g.total += amt;
+                if (order.paid) g.paid += amt;
+                else g.owed += amt;
+
+                Object.values(order.items || {}).forEach(it => {
+                    g.totalUnits += Number(it.qty || 0);
+                });
+            });
+
+            const sortedGroups = Object.values(groups).sort((a, b) => b.key.localeCompare(a.key));
+
+            sortedGroups.forEach(g => {
+                const card = document.createElement('div');
+                card.className = 'bg-crema-50/70 border border-crema-200 rounded-2xl p-4 space-y-3';
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-sm sm:text-base text-stone-900">${g.label}</h3>
+                            <p class="text-xs text-stone-500">${g.orderCount} pedido${g.orderCount === 1 ? '' : 's'} &bull; ${g.deliveredCount} entregado${g.deliveredCount === 1 ? '' : 's'} &bull; ${g.totalUnits} unidades</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] uppercase tracking-wider font-bold text-stone-400 block">Total Periodo</span>
+                            <span class="text-lg font-extrabold text-stone-900">${formatARS(g.total)}</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-crema-200/80">
+                        <div class="bg-white rounded-xl px-3 py-2 border border-stone-200 flex items-center justify-between">
+                            <span class="text-xs font-semibold text-oliva-700">Pagado</span>
+                            <span class="text-sm font-extrabold text-oliva-800">${formatARS(g.paid)}</span>
+                        </div>
+                        <div class="bg-white rounded-xl px-3 py-2 border border-stone-200 flex items-center justify-between">
+                            <span class="text-xs font-semibold text-terracota-600">Adeudado</span>
+                            <span class="text-sm font-extrabold text-terracota-600">${formatARS(g.owed)}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        /**
+         * PANEL DE ADMINISTRACIÓN: USUARIOS Y CONTRASEÑA
+         */
+        function toggleUsersModal(show) {
+            if (show && !isAdmin()) {
+                showToast('Acceso exclusivo para la administradora.', 'error');
+                return;
+            }
+            const modal = document.getElementById('users-modal');
+            if (show) {
+                switchUsersTab('users');
+                renderUsersList();
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                lucide.createIcons();
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function switchUsersTab(tabName) {
+            const btnUsers = document.getElementById('tab-btn-users');
+            const btnPass = document.getElementById('tab-btn-password');
+            const contentUsers = document.getElementById('tab-content-users');
+            const contentPass = document.getElementById('tab-content-password');
+
+            if (tabName === 'users') {
+                btnUsers.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-oliva-800 text-white transition flex items-center gap-1.5';
+                btnPass.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition flex items-center gap-1.5';
+                contentUsers.classList.remove('hidden');
+                contentPass.classList.add('hidden');
+                renderUsersList();
+            } else {
+                btnPass.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-oliva-800 text-white transition flex items-center gap-1.5';
+                btnUsers.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition flex items-center gap-1.5';
+                contentPass.classList.remove('hidden');
+                contentUsers.classList.add('hidden');
+                document.getElementById('admin-password-form').reset();
+            }
+            lucide.createIcons();
+        }
+
+        function handleCreateUser(e) {
+            e.preventDefault();
+            if (!isAdmin()) return;
+
+            const username = document.getElementById('new-user-name').value.trim();
+            const password = document.getElementById('new-user-pass').value;
+
+            if (!username || password.length < 4) {
+                showToast('Ingresá un usuario válido y una contraseña de al menos 4 caracteres.', 'error');
+                return;
+            }
+
+            if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+                showToast(`El usuario "${username}" ya existe.`, 'error');
+                return;
+            }
+
+            const newUser = {
+                id: 'usr-' + Date.now(),
+                username,
+                password,
+                role: 'user',
+                permissions: {
+                    createOrders: document.getElementById('perm-create').checked,
+                    deliverOrders: document.getElementById('perm-deliver').checked,
+                    manageClients: document.getElementById('perm-clients').checked,
+                    manageCatalog: document.getElementById('perm-catalog').checked,
+                    editOrders: document.getElementById('perm-edit').checked,
+                    deleteOrders: document.getElementById('perm-delete').checked,
+                    editOrderPrices: document.getElementById('perm-prices').checked,
+                    exportCSV: document.getElementById('perm-export').checked
+                }
+            };
+
+            users.push(newUser);
+            saveUsers();
+            document.getElementById('create-user-form').reset();
+            document.getElementById('perm-create').checked = true;
+            document.getElementById('perm-deliver').checked = true;
+            document.getElementById('perm-clients').checked = true;
+
+            renderUsersList();
+            showToast(`Usuario "${username}" creado correctamente.`);
+        }
+
+        function renderUsersList() {
+            const container = document.getElementById('users-list-container');
+            container.innerHTML = '';
+
+            const regularUsers = users.filter(u => u.role !== 'admin');
+
+            if (regularUsers.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-6 bg-stone-50 rounded-2xl border border-stone-200 text-xs text-stone-500">
+                        Todavía no creaste usuarios adicionales. Usá el formulario de arriba para agregar uno.
+                    </div>
+                `;
+                return;
+            }
+
+            const permLabels = [
+                { key: 'createOrders', label: 'Realizar pedidos' },
+                { key: 'deliverOrders', label: 'Entregas y pagos' },
+                { key: 'manageClients', label: 'Gestionar clientes' },
+                { key: 'manageCatalog', label: 'Gestionar catálogo' },
+                { key: 'editOrders', label: 'Editar pedidos' },
+                { key: 'deleteOrders', label: 'Eliminar pedidos' },
+                { key: 'editOrderPrices', label: 'Cambiar precios' },
+                { key: 'exportCSV', label: 'Exportar Excel' }
+            ];
+
+            regularUsers.forEach(u => {
+                const card = document.createElement('div');
+                card.className = 'bg-white border border-stone-200 rounded-2xl p-4 space-y-3 shadow-2xs';
+
+                const checkboxesHTML = permLabels.map(p => `
+                    <label class="flex items-center gap-1.5 text-xs text-stone-700 cursor-pointer bg-crema-50 px-2.5 py-1.5 rounded-lg border border-crema-200">
+                        <input type="checkbox" ${u.permissions?.[p.key] ? 'checked' : ''}
+                            onchange="toggleUserPermission('${u.id}', '${p.key}', this.checked)"
+                            class="accent-terracota-600 w-3.5 h-3.5 rounded">
+                        <span>${p.label}</span>
+                    </label>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-terracota-100 text-terracota-700 flex items-center justify-center font-bold text-sm">
+                                ${u.username.charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                                <p class="font-bold text-sm text-stone-900">${u.username}</p>
+                                <p class="text-[11px] text-stone-400">Clave: <span class="font-mono text-stone-600">${u.password}</span></p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="deleteUser('${u.id}')"
+                            class="text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Eliminar
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                        ${checkboxesHTML}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        function toggleUserPermission(userId, permKey, isChecked) {
+            if (!isAdmin()) return;
+            const target = users.find(u => u.id === userId);
+            if (!target) return;
+
+            if (!target.permissions) target.permissions = {};
+            target.permissions[permKey] = isChecked;
+            saveUsers();
+            showToast(`Permisos de "${target.username}" actualizados.`);
+        }
+
+        function deleteUser(userId) {
+            if (!isAdmin()) return;
+            const target = users.find(u => u.id === userId);
+            if (!target || target.role === 'admin') return;
+
+            openConfirmModal(
+                'Eliminar usuario',
+                `¿Querés eliminar el acceso del usuario "${target.username}"?`,
+                () => {
+                    users = users.filter(u => u.id !== userId);
+                    saveUsers();
+                    renderUsersList();
+                    showToast(`Usuario "${target.username}" eliminado.`);
+                }
+            );
+        }
+
+        function handleAdminPasswordChange(e) {
+            e.preventDefault();
+            if (!isAdmin()) return;
+
+            const currentPass = document.getElementById('admin-current-pass').value;
+            const newPass = document.getElementById('admin-new-pass').value;
+            const confirmPass = document.getElementById('admin-confirm-pass').value;
+
+            if (currentPass !== currentUser.password) {
+                showToast('La contraseña actual es incorrecta.', 'error');
+                return;
+            }
+            if (newPass.length < 4) {
+                showToast('La nueva contraseña debe tener al menos 4 caracteres.', 'error');
+                return;
+            }
+            if (newPass !== confirmPass) {
+                showToast('La nueva contraseña y su confirmación no coinciden.', 'error');
+                return;
+            }
+
+            currentUser.password = newPass;
+            const adminIdx = users.findIndex(u => u.id === currentUser.id);
+            if (adminIdx !== -1) {
+                users[adminIdx].password = newPass;
+            }
+            saveUsers();
+            document.getElementById('admin-password-form').reset();
+            showToast('Contraseña de Delfina actualizada correctamente.');
+        }
+
+        /**
+         * RENDERIZADO DE TABLA, FILTROS, AUTOCOMPLETADO Y KPIS
+         */
+        function getFilteredOrders() {
+            const clientQuery = document.getElementById('filter-client').value.trim().toLowerCase();
+            const dateQuery = document.getElementById('filter-date').value;
+            const statusQuery = document.getElementById('filter-status').value;
+            const paymentQuery = document.getElementById('filter-payment').value;
+
+            const clearBtn = document.getElementById('clear-filters-btn');
+            if (clientQuery || dateQuery || statusQuery !== 'all' || paymentQuery !== 'all') {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            return orders.filter(order => {
+                const matchesClient = !clientQuery || order.client.toLowerCase().includes(clientQuery);
+                const matchesDate = !dateQuery || order.date === dateQuery;
+                const matchesStatus = statusQuery === 'all'
+                    || (statusQuery === 'delivered' && Boolean(order.delivered))
+                    || (statusQuery === 'pending' && !order.delivered);
+                const matchesPayment = paymentQuery === 'all'
+                    || (paymentQuery === 'paid' && Boolean(order.paid))
+                    || (paymentQuery === 'owed' && !order.paid);
+                return matchesClient && matchesDate && matchesStatus && matchesPayment;
+            });
+        }
+
+        function clearFilters() {
+            document.getElementById('filter-client').value = '';
+            document.getElementById('filter-date').value = '';
+            document.getElementById('filter-status').value = 'all';
+            document.getElementById('filter-payment').value = 'all';
+            renderAll();
+        }
+
+        function renderAll() {
+            renderOrderFormProducts();
+            updateClientsDatalist();
+
+            const filteredOrders = getFilteredOrders();
+            renderOrdersTable(filteredOrders);
+            renderKPIs(filteredOrders);
+        }
+
+        function updateClientsDatalist() {
+            const datalist = document.getElementById('clients-datalist');
+            const registeredNames = clients.map(c => c.name.trim());
+            const orderNames = orders.map(o => o.client.trim());
+            const uniqueClients = [...new Set([...registeredNames, ...orderNames].filter(Boolean))];
+            datalist.innerHTML = uniqueClients.map(c => `<option value="${c}">`).join('');
+        }
+
+        function renderKPIs(filteredOrders) {
+            let totalRevenue = 0;
+            let totalPaid = 0;
+            let totalOwed = 0;
+            let totalUnitsAll = 0;
+            const unitsByProduct = {};
+
+            products.forEach(p => {
+                unitsByProduct[p.id] = 0;
+            });
+
+            filteredOrders.forEach(order => {
+                const amt = Number(order.total || 0);
+                totalRevenue += amt;
+                if (order.paid) totalPaid += amt;
+                else totalOwed += amt;
+
+                products.forEach(p => {
+                    const qty = Number(order.items?.[p.id]?.qty || 0);
+                    unitsByProduct[p.id] += qty;
+                    totalUnitsAll += qty;
+                });
+            });
+
+            const deliveredCount = filteredOrders.filter(o => o.delivered).length;
+            const pendingCount = filteredOrders.length - deliveredCount;
+
+            document.getElementById('kpi-total-paid').textContent = formatARS(totalPaid);
+            document.getElementById('kpi-total-owed').textContent = formatARS(totalOwed);
+            document.getElementById('kpi-total-sales').textContent = formatARS(totalRevenue);
+            document.getElementById('kpi-total-orders').textContent = filteredOrders.length;
+            document.getElementById('kpi-delivery-stats').textContent = `${deliveredCount} entregados · ${pendingCount} pend.`;
+            document.getElementById('kpi-total-units').textContent = `${totalUnitsAll} unid.`;
+
+            const isFiltered = document.getElementById('filter-client').value.trim()
+                || document.getElementById('filter-date').value
+                || document.getElementById('filter-status').value !== 'all'
+                || document.getElementById('filter-payment').value !== 'all';
+            document.getElementById('kpi-filter-label').textContent = isFiltered
+                ? 'Según filtros aplicados'
+                : 'Todos los pedidos registrados';
+
+            const prodGrid = document.getElementById('production-summary-grid');
+            prodGrid.innerHTML = '';
+
+            products.forEach(p => {
+                const count = unitsByProduct[p.id] || 0;
+                const shortName = p.name.replace(/^Pizza\s+/i, '');
+                const badge = document.createElement('div');
+                badge.className = `rounded-xl px-2.5 py-2 border text-center transition ${count > 0 ? 'bg-crema-100/90 border-crema-200' : 'bg-stone-50 border-stone-100 opacity-70'}`;
+                badge.innerHTML = `
+                    <span class="block text-[11px] font-medium text-stone-500 truncate" title="${p.name}">${shortName}</span>
+                    <span class="block text-base font-extrabold ${count > 0 ? 'text-oliva-800' : 'text-stone-400'}">${count}</span>
+                `;
+                prodGrid.appendChild(badge);
+            });
+        }
+
+        function renderOrdersTable(filteredOrders) {
+            const tbody = document.getElementById('orders-table-body');
+            const emptyState = document.getElementById('empty-state');
+            tbody.innerHTML = '';
+
+            if (filteredOrders.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            const canDeliver = hasPermission('deliverOrders');
+            const canTogglePaid = canDeliver || hasPermission('editOrders');
+            const canEdit = hasPermission('editOrders');
+            const canDelete = hasPermission('deleteOrders');
+
+            filteredOrders.forEach(order => {
+                const tr = document.createElement('tr');
+                tr.className = `hover:bg-crema-50/90 transition-colors group ${order.delivered ? 'bg-oliva-100/25' : ''}`;
+
+                const itemPills = [];
+                products.forEach(p => {
+                    const item = order.items?.[p.id];
+                    if (item && Number(item.qty) > 0) {
+                        const shortName = p.name.replace(/^Pizza\s+/i, '');
+                        itemPills.push(`
+                            <span class="inline-flex items-center gap-1 bg-crema-100 border border-crema-200 text-stone-700 text-xs font-medium px-2 py-0.5 rounded-lg" title="${p.name}: ${item.qty} x ${formatARS(item.price)}">
+                                <strong class="text-terracota-700">${item.qty}</strong> ${shortName}
+                            </span>
+                        `);
+                    }
+                });
+
+                const paymentBadge = order.paid
+                    ? `<span class="inline-flex items-center gap-1 bg-oliva-100 text-oliva-800 border border-oliva-700/20 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                           <i data-lucide="check" class="w-3 h-3"></i> Pagado
+                       </span>`
+                    : `<span class="inline-flex items-center gap-1 bg-red-50 text-red-700 border border-red-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                           <i data-lucide="alert-circle" class="w-3 h-3"></i> Debe
+                       </span>`;
+
+                const statusBadge = order.delivered
+                    ? `<div class="inline-flex flex-col items-center">
+                           <span class="inline-flex items-center gap-1 bg-oliva-100 text-oliva-800 border border-oliva-700/20 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                               <i data-lucide="check-circle-2" class="w-3 h-3"></i> Entregado
+                           </span>
+                           ${order.deliveredBy ? `<span class="text-[10px] text-stone-400 mt-0.5">por ${order.deliveredBy}${order.deliveredAt ? ' (' + order.deliveredAt + ')' : ''}</span>` : ''}
+                       </div>`
+                    : `<span class="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                           <i data-lucide="clock" class="w-3 h-3"></i> Pendiente
+                       </span>`;
+
+                const payBtnHTML = canTogglePaid
+                    ? `<button onclick="toggleOrderPaid('${order.id}')" title="${order.paid ? 'Marcar como Debe' : 'Marcar como Pagado'}"
+                           class="p-1.5 rounded-lg transition ${order.paid ? 'text-oliva-800 bg-oliva-100 hover:bg-red-100 hover:text-red-700' : 'text-stone-500 hover:text-oliva-800 hover:bg-oliva-100'}">
+                           <i data-lucide="badge-dollar-sign" class="w-4 h-4"></i>
+                       </button>`
+                    : '';
+
+                const deliverBtnHTML = canDeliver
+                    ? `<button onclick="toggleOrderDelivered('${order.id}')" title="${order.delivered ? 'Marcar como pendiente' : 'Confirmar entrega'}"
+                           class="p-1.5 rounded-lg transition ${order.delivered ? 'text-oliva-800 bg-oliva-100 hover:bg-amber-100 hover:text-amber-700' : 'text-stone-500 hover:text-oliva-800 hover:bg-oliva-100'}">
+                           <i data-lucide="${order.delivered ? 'rotate-ccw' : 'check-check'}" class="w-4 h-4"></i>
+                       </button>`
+                    : '';
+
+                const editBtnHTML = canEdit
+                    ? `<button onclick="editOrder('${order.id}')" title="Editar pedido"
+                           class="p-1.5 rounded-lg text-stone-500 hover:text-oliva-800 hover:bg-oliva-100 transition">
+                           <i data-lucide="pencil" class="w-4 h-4"></i>
+                       </button>`
+                    : '';
+
+                const deleteBtnHTML = canDelete
+                    ? `<button onclick="deleteOrder('${order.id}')" title="Eliminar pedido"
+                           class="p-1.5 rounded-lg text-stone-500 hover:text-terracota-600 hover:bg-terracota-100 transition">
+                           <i data-lucide="trash-2" class="w-4 h-4"></i>
+                       </button>`
+                    : '';
+
+                tr.innerHTML = `
+                    <td class="py-3.5 px-3 whitespace-nowrap text-xs font-semibold text-stone-500">
+                        ${formatDateAR(order.date)}
+                    </td>
+                    <td class="py-3.5 px-3">
+                        <div class="font-bold text-stone-900">${order.client}</div>
+                        ${order.createdBy ? `<div class="text-[10px] text-stone-400">Cargó: ${order.createdBy}</div>` : ''}
+                    </td>
+                    <td class="py-3.5 px-3">
+                        <div class="flex flex-wrap gap-1">
+                            ${itemPills.join('')}
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-3 text-right whitespace-nowrap font-extrabold text-oliva-800 text-sm">
+                        ${formatARS(order.total)}
+                    </td>
+                    <td class="py-3.5 px-3 text-center whitespace-nowrap">
+                        ${paymentBadge}
+                    </td>
+                    <td class="py-3.5 px-3 text-center whitespace-nowrap">
+                        ${statusBadge}
+                    </td>
+                    <td class="py-3.5 px-3 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center gap-0.5">
+                            ${payBtnHTML}
+                            ${deliverBtnHTML}
+                            ${editBtnHTML}
+                            ${deleteBtnHTML}
+                            ${(!payBtnHTML && !deliverBtnHTML && !editBtnHTML && !deleteBtnHTML) ? '<span class="text-xs text-stone-300">—</span>' : ''}
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            lucide.createIcons();
+        }
+
+        /**
+         * EXPORTACIÓN A EXCEL (.XLSX) CON ESTILOS Y FORMATO PROFESIONAL
+         */
+        async function exportToExcel() {
+            if (!hasPermission('exportCSV')) {
+                showToast('No tenés permiso para exportar la planilla.', 'error');
+                return;
+            }
+            if (orders.length === 0) {
+                showToast('No hay pedidos para exportar.', 'error');
+                return;
+            }
+            if (typeof ExcelJS === 'undefined') {
+                showToast('Error al cargar el módulo de Excel. Verificá tu conexión a internet.', 'error');
+                return;
+            }
+
+            try {
+                const workbook = new ExcelJS.Workbook();
+                workbook.creator = 'DELFINA PIZZAS';
+                workbook.created = new Date();
+
+                const sheet = workbook.addWorksheet('Clientes y Pedidos', {
+                    views: [{ state: 'frozen', ySplit: 4 }]
+                });
+
+                // 1. Definir columnas dinámicas según el catálogo actual
+                const columns = [
+                    { header: 'FECHA', key: 'fecha', width: 13 },
+                    { header: 'CLIENTE', key: 'cliente', width: 24 }
+                ];
+
+                products.forEach((p, idx) => {
+                    const shortLabel = p.name.toUpperCase();
+                    columns.push({ header: `${shortLabel}\nCANT.`, key: `qty_${idx}`, width: 13 });
+                    columns.push({ header: `${shortLabel}\nPRECIO`, key: `price_${idx}`, width: 14 });
+                });
+
+                columns.push(
+                    { header: 'TOTAL\nVENTAS', key: 'ventas', width: 16 },
+                    { header: 'PAGO', key: 'pago', width: 13 },
+                    { header: 'ENTREGA', key: 'entrega', width: 14 },
+                    { header: 'ENTREGADO POR', key: 'entregadoPor', width: 18 }
+                );
+
+                const totalCols = columns.length;
+
+                // 2. Banner de Título (Fila 1 y 2)
+                sheet.mergeCells(1, 1, 1, totalCols);
+                const titleCell = sheet.getCell(1, 1);
+                titleCell.value = 'DELFINA PIZZAS — PLANILLA DE CLIENTES Y PEDIDOS';
+                titleCell.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+                titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2E382C' } };
+                titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
+                sheet.getRow(1).height = 30;
+
+                sheet.mergeCells(2, 1, 2, totalCols);
+                const subCell = sheet.getCell(2, 1);
+                subCell.value = `Generado el ${formatDateAR(getTodayISO())} · Usuario: ${currentUser ? currentUser.username : 'Sistema'}`;
+                subCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF57534E' } };
+                subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF7F3EB' } };
+                subCell.alignment = { vertical: 'middle', horizontal: 'center' };
+                sheet.getRow(2).height = 20;
+
+                // Fila 3 vacía como separador
+                sheet.getRow(3).height = 8;
+
+                // 3. Configurar anchos y Fila 4 de Encabezados
+                columns.forEach((col, i) => {
+                    sheet.getColumn(i + 1).width = col.width;
+                });
+
+                const headerRow = sheet.getRow(4);
+                headerRow.values = columns.map(c => c.header);
+                headerRow.height = 30;
+
+                headerRow.eachCell((cell) => {
+                    cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFB04A25' } };
+                    cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+                    cell.border = {
+                        top: { style: 'thin', color: { argb: 'FF913B1C' } },
+                        bottom: { style: 'medium', color: { argb: 'FF2E382C' } },
+                        left: { style: 'thin', color: { argb: 'FFD6D3D1' } },
+                        right: { style: 'thin', color: { argb: 'FFD6D3D1' } }
+                    };
+                });
+
+                // 4. Cargar filas de pedidos ordenados cronológicamente
+                const sortedOrders = [...orders].sort((a, b) => a.date.localeCompare(b.date));
+                const borderThin = {
+                    top: { style: 'thin', color: { argb: 'FFE7E5E4' } },
+                    bottom: { style: 'thin', color: { argb: 'FFE7E5E4' } },
+                    left: { style: 'thin', color: { argb: 'FFE7E5E4' } },
+                    right: { style: 'thin', color: { argb: 'FFE7E5E4' } }
+                };
+
+                let totalPaid = 0;
+                let totalOwed = 0;
+
+                sortedOrders.forEach((order, rowIdx) => {
+                    const rowValues = [formatDateAR(order.date), order.client];
+
+                    products.forEach(p => {
+                        const item = order.items?.[p.id] || { qty: 0, price: p.basePrice };
+                        rowValues.push(Number(item.qty || 0));
+                        rowValues.push(Number(item.price || 0));
+                    });
+
+                    const amt = Number(order.total || 0);
+                    if (order.paid) totalPaid += amt;
+                    else totalOwed += amt;
+
+                    rowValues.push(
+                        amt,
+                        order.paid ? 'PAGADO' : 'DEBE',
+                        order.delivered ? 'ENTREGADO' : 'PENDIENTE',
+                        order.deliveredBy || '—'
+                    );
+
+                    const row = sheet.addRow(rowValues);
+                    row.height = 22;
+                    const isEven = rowIdx % 2 === 1;
+                    const baseFill = isEven ? 'FFFDFBF7' : 'FFFFFFFF';
+
+                    row.eachCell((cell, colNumber) => {
+                        cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF292524' } };
+                        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: baseFill } };
+                        cell.border = borderThin;
+                        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+                        if (colNumber === 2) {
+                            cell.alignment = { vertical: 'middle', horizontal: 'left' };
+                            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1C1917' } };
+                        }
+
+                        const ventasCol = totalCols - 3;
+                        if (colNumber >= 3 && colNumber < ventasCol) {
+                            if ((colNumber - 3) % 2 === 1) {
+                                cell.numFmt = '"$" #,##0';
+                                cell.alignment = { vertical: 'middle', horizontal: 'right' };
+                            } else if (cell.value === 0) {
+                                cell.font = { name: 'Calibri', size: 10, color: { argb: 'FFA8A29E' } };
+                            }
+                        }
+
+                        if (colNumber === ventasCol) {
+                            cell.numFmt = '"$" #,##0';
+                            cell.alignment = { vertical: 'middle', horizontal: 'right' };
+                            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF2E382C' } };
+                        }
+
+                        if (colNumber === ventasCol + 1) {
+                            const paid = cell.value === 'PAGADO';
+                            cell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: paid ? 'FF166534' : 'FF991B1B' } };
+                            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: paid ? 'FFDCFCE7' : 'FFFEE2E2' } };
+                        }
+
+                        if (colNumber === ventasCol + 2) {
+                            const delivered = cell.value === 'ENTREGADO';
+                            cell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: delivered ? 'FF2E382C' : 'FF92400E' } };
+                            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: delivered ? 'FFEBF0EA' : 'FFFEF3C7' } };
+                        }
+                    });
+                });
+
+                // 5. Fila de Totales Generales
+                const totalRowValues = ['TOTALES', `${sortedOrders.length} pedidos`];
+                products.forEach(p => {
+                    const sumQty = sortedOrders.reduce((acc, o) => acc + Number(o.items?.[p.id]?.qty || 0), 0);
+                    totalRowValues.push(sumQty, '');
+                });
+                const grandTotal = totalPaid + totalOwed;
+                totalRowValues.push(grandTotal, '', '', '');
+
+                const totalRow = sheet.addRow(totalRowValues);
+                totalRow.height = 26;
+                const ventasCol = totalCols - 3;
+
+                totalRow.eachCell((cell, colNumber) => {
+                    cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF1F261E' } };
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEBF0EA' } };
+                    cell.alignment = { vertical: 'middle', horizontal: colNumber === 2 ? 'left' : 'center' };
+                    cell.border = {
+                        top: { style: 'medium', color: { argb: 'FF2E382C' } },
+                        bottom: { style: 'double', color: { argb: 'FF2E382C' } },
+                        left: { style: 'thin', color: { argb: 'FFD6D3D1' } },
+                        right: { style: 'thin', color: { argb: 'FFD6D3D1' } }
+                    };
+
+                    if (colNumber === ventasCol) {
+                        cell.numFmt = '"$" #,##0';
+                        cell.alignment = { vertical: 'middle', horizontal: 'right' };
+                    }
+                });
+
+                // 6. Bloque Resumen de Pagado y Adeudado al pie
+                sheet.addRow([]);
+                const paidSummaryRow = sheet.addRow(['', 'TOTAL PAGADO', totalPaid]);
+                const owedSummaryRow = sheet.addRow(['', 'TOTAL ADEUDADO', totalOwed]);
+
+                [
+                    { row: paidSummaryRow, bg: 'FFDCFCE7', fg: 'FF166534' },
+                    { row: owedSummaryRow, bg: 'FFFEE2E2', fg: 'FF991B1B' }
+                ].forEach(({ row, bg, fg }) => {
+                    row.height = 22;
+                    const lbl = row.getCell(2);
+                    const val = row.getCell(3);
+                    lbl.font = { name: 'Calibri', size: 10, bold: true, color: { argb: fg } };
+                    lbl.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+                    lbl.alignment = { vertical: 'middle', horizontal: 'left' };
+                    lbl.border = borderThin;
+
+                    val.font = { name: 'Calibri', size: 10, bold: true, color: { argb: fg } };
+                    val.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+                    val.numFmt = '"$" #,##0';
+                    val.alignment = { vertical: 'middle', horizontal: 'right' };
+                    val.border = borderThin;
+                });
+
+                // Activar autofiltro en los encabezados
+                sheet.autoFilter = {
+                    from: { row: 4, column: 1 },
+                    to: { row: 4, column: totalCols }
+                };
+
+                // 7. Descargar archivo .xlsx
+                const buffer = await workbook.xlsx.writeBuffer();
+                const blob = new Blob([buffer], {
+                    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `DELFINA_PIZZAS_Clientes_y_Pedidos_${getTodayISO()}.xlsx`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                showToast('Planilla Excel (.xlsx) descargada correctamente.');
+            } catch (err) {
+                console.error('Error al generar Excel:', err);
+                showToast('Ocurrió un error al generar el archivo Excel.', 'error');
+            }
+        }
+
+        /**
+         * RESTAURAR DATOS DE EJEMPLO
+         */
+        function confirmResetDemoData() {
+            openConfirmModal(
+                'Restaurar datos iniciales',
+                'Esto reemplazará los pedidos, clientes y productos actuales por el ejemplo inicial de "Los Nonos" ($54.400). ¿Continuar?',
+                () => {
+                    products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                    orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+                    clients = JSON.parse(JSON.stringify(DEFAULT_CLIENTS));
+                    saveProducts();
+                    saveOrders();
+                    saveClients();
+                    resetOrderForm();
+                    clearFilters();
+                    showToast('Datos iniciales restaurados.');
+                }
+            );
+        }
+
+        /**
+         * COMPONENTES UI AUXILIARES
+         */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-red-700 text-white' : 'bg-oliva-900 text-crema-50';
+            const iconName = type === 'error' ? 'alert-circle' : 'check-circle-2';
+
+            toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto border border-white/10`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-4 h-4 text-terracota-500 shrink-0"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const close = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            okBtn.onclick = () => {
+                close();
+                onConfirm();
+            };
+            cancelBtn.onclick = close;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+    </script>
+</body>
+</html>
