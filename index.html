@@ -6,10 +6,10 @@
     <title>DELFINA PIZZAS - Gestión de Clientes y Pedidos</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
+    <!-- Google Fonts: Plus Jakarta Sans (moderna y amigable) + Inter (datos) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- ExcelJS para exportar .xlsx con estilos -->
@@ -20,24 +20,32 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
                     },
                     colors: {
                         crema: {
-                            50: '#FDFBF7',
-                            100: '#F7F3EB',
-                            200: '#EDE5D5',
+                            50: '#FAF8F5',
+                            100: '#F4EFE6',
+                            200: '#E8DFD1',
                         },
-                        terracota: {
-                            500: '#C85A32',
-                            600: '#B04A25',
-                            700: '#913B1C',
-                            100: '#FBECE6',
+                        horno: {
+                            100: '#FCECE7',
+                            400: '#D96B48',
+                            500: '#C44D29',
+                            600: '#A83E1E',
+                            700: '#8A3116',
+                        },
+                        trigo: {
+                            100: '#FDF5E2',
+                            300: '#ECC572',
+                            400: '#D99B26',
                         },
                         oliva: {
-                            700: '#3D4A3A',
-                            800: '#2E382C',
-                            900: '#1F261E',
-                            100: '#EBF0EA',
+                            100: '#E8F0EB',
+                            600: '#355E47',
+                            700: '#274735',
+                            800: '#1E3327',
+                            900: '#16241C',
                         }
                     }
                 }
@@ -53,25 +61,47 @@
         input[type="number"] {
             -moz-appearance: textfield;
         }
+        /* Patrón de líneas finas muy sutil con motivos de pizza */
+        .artisan-bg {
+            background-color: #FAF8F5;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%238A3116' stroke-width='1.1' opacity='0.045'%3E%3Cpath d='M22 20 L40 48 L12 42 Z' stroke-linejoin='round'/%3E%3Cpath d='M12 42 Q26 48 40 48'/%3E%3Ccircle cx='24' cy='34' r='2'/%3E%3Ccircle cx='30' cy='41' r='1.8'/%3E%3Ccircle cx='76' cy='72' r='12'/%3E%3Ccircle cx='76' cy='72' r='9'/%3E%3Cline x1='76' y1='63' x2='76' y2='81'/%3E%3Cline x1='67' y1='72' x2='85' y2='72'/%3E%3C/g%3E%3C/svg%3E");
+        }
     </style>
 </head>
-<body class="bg-crema-50 text-stone-800 font-sans antialiased min-h-screen flex flex-col">
+<body class="artisan-bg text-stone-800 font-sans antialiased min-h-screen flex flex-col">
 
     <!-- PANTALLA DE INICIO DE SESIÓN (LOGIN) -->
-    <div id="login-screen" class="fixed inset-0 z-40 bg-crema-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div id="login-screen" class="fixed inset-0 z-40 artisan-bg flex items-center justify-center p-4 overflow-y-auto">
         <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-crema-200 overflow-hidden">
-            <div class="bg-oliva-800 px-6 py-8 text-center text-crema-50">
-                <div class="w-16 h-16 rounded-2xl bg-terracota-500 flex items-center justify-center shadow-lg text-white mx-auto mb-4">
-                    <i data-lucide="pizza" class="w-9 h-9"></i>
+            <!-- Cabecera Sobria y Artesanal -->
+            <div class="bg-oliva-800 px-6 py-8 text-center text-white relative overflow-hidden border-b-4 border-horno-500">
+                <!-- Ilustración SVG Minimalista de Pizza Artesanal -->
+                <div class="w-20 h-20 rounded-2xl bg-crema-50/10 backdrop-blur-xs border border-white/15 flex items-center justify-center mx-auto mb-4 shadow-inner">
+                    <svg viewBox="0 0 80 80" class="w-14 h-14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Pizza entera minimalista en trazo fino -->
+                        <circle cx="40" cy="40" r="30" fill="#D99B26" fill-opacity="0.16" stroke="#ECC572" stroke-width="2.5"/>
+                        <circle cx="40" cy="40" r="23" stroke="#ECC572" stroke-width="1.5" stroke-dasharray="3 3"/>
+                        <!-- Divisiones de porciones -->
+                        <line x1="40" y1="17" x2="40" y2="63" stroke="#ECC572" stroke-width="1.5" stroke-opacity="0.6"/>
+                        <line x1="17" y1="40" x2="63" y2="40" stroke="#ECC572" stroke-width="1.5" stroke-opacity="0.6"/>
+                        <!-- Ingredientes sutiles (tomate y albahaca) -->
+                        <circle cx="31" cy="30" r="3.5" fill="#C44D29"/>
+                        <circle cx="50" cy="31" r="3.2" fill="#C44D29"/>
+                        <circle cx="30" cy="50" r="3.2" fill="#C44D29"/>
+                        <circle cx="49" cy="49" r="3.5" fill="#C44D29"/>
+                        <path d="M40 35 C43 32, 46 35, 43 38 C40 40, 38 37, 40 35 Z" fill="#68B084"/>
+                        <path d="M35 44 C38 42, 40 45, 37 47 C34 48, 33 45, 35 44 Z" fill="#68B084"/>
+                    </svg>
                 </div>
-                <h1 class="text-2xl font-extrabold tracking-tight text-white">DELFINA PIZZAS</h1>
-                <p class="text-xs text-crema-200/80 mt-1">Sistema de Gestión de Clientes y Pedidos</p>
+
+                <h1 class="font-display text-2xl font-extrabold tracking-tight text-white">DELFINA PIZZAS</h1>
+                <p class="text-xs text-crema-200/80 font-medium mt-1">Sistema de Gestión de Clientes y Pedidos</p>
             </div>
 
             <form id="login-form" class="p-6 sm:p-8 space-y-5">
                 <div class="text-center">
-                    <h2 class="text-lg font-bold text-stone-900">Iniciar Sesión</h2>
-                    <p class="text-xs text-stone-500 mt-0.5">Ingresá tu usuario y contraseña para continuar</p>
+                    <h2 class="font-display text-lg font-bold text-stone-900">Iniciar Sesión</h2>
+                    <p class="text-xs text-stone-500 mt-0.5">Ingresá tus credenciales para acceder al panel</p>
                 </div>
 
                 <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-3.5 py-2.5 rounded-xl flex items-center gap-2">
@@ -85,7 +115,7 @@
                         <div class="relative">
                             <i data-lucide="user" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
                             <input type="text" id="login-username" required autocomplete="username" placeholder="Ej: Delfina"
-                                class="w-full rounded-xl border border-stone-300 bg-crema-50/50 pl-10 pr-4 py-2.5 text-sm font-medium text-stone-800 focus:border-terracota-500 focus:ring-2 focus:ring-terracota-500/20 focus:outline-none">
+                                class="w-full rounded-xl border border-stone-300 bg-crema-50/50 pl-10 pr-4 py-2.5 text-sm font-medium text-stone-800 focus:border-horno-500 focus:ring-2 focus:ring-horno-500/15 focus:outline-none transition">
                         </div>
                     </div>
 
@@ -94,16 +124,16 @@
                         <div class="relative">
                             <i data-lucide="lock" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
                             <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••"
-                                class="w-full rounded-xl border border-stone-300 bg-crema-50/50 pl-10 pr-10 py-2.5 text-sm font-medium text-stone-800 focus:border-terracota-500 focus:ring-2 focus:ring-terracota-500/20 focus:outline-none">
+                                class="w-full rounded-xl border border-stone-300 bg-crema-50/50 pl-10 pr-10 py-2.5 text-sm font-medium text-stone-800 focus:border-horno-500 focus:ring-2 focus:ring-horno-500/15 focus:outline-none transition">
                             <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="Mostrar u ocultar contraseña"
-                                class="absolute right-3 top-2.5 text-stone-400 hover:text-stone-600 p-0.5">
+                                class="absolute right-3 top-2.5 text-stone-400 hover:text-stone-700 p-0.5">
                                 <i data-lucide="eye" class="w-4 h-4"></i>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <button type="submit" class="w-full bg-terracota-600 hover:bg-terracota-700 text-white py-3 px-4 rounded-xl text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+                <button type="submit" class="w-full bg-horno-500 hover:bg-horno-600 text-white py-3 px-4 rounded-xl font-display text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
                     <i data-lucide="log-in" class="w-4 h-4"></i>
                     <span>Ingresar al Sistema</span>
                 </button>
@@ -115,68 +145,68 @@
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Modal de Confirmación Personalizado -->
-    <div id="confirm-modal" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-stone-200">
-            <div class="flex items-center gap-3 text-terracota-600 mb-3">
-                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-                <h3 class="font-bold text-lg text-stone-900" id="confirm-title">Confirmar acción</h3>
+    <div id="confirm-modal" class="fixed inset-0 bg-stone-900/45 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-crema-200">
+            <div class="flex items-center gap-3 text-horno-600 mb-3">
+                <div class="p-2 bg-horno-100 rounded-xl">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display font-bold text-base text-stone-900" id="confirm-title">Confirmar acción</h3>
             </div>
             <p class="text-sm text-stone-600 mb-6" id="confirm-message">¿Estás seguro de que deseas continuar?</p>
             <div class="flex justify-end gap-2">
-                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition">Cancelar</button>
-                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-terracota-600 text-white hover:bg-terracota-700 transition">Confirmar</button>
+                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-crema-100 transition">Cancelar</button>
+                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-horno-500 text-white hover:bg-horno-600 transition">Confirmar</button>
             </div>
         </div>
     </div>
 
     <!-- Modal / Menú de Catálogo de Productos -->
-    <div id="catalog-modal" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-stone-200 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between border-b border-stone-100 pb-4 mb-4 shrink-0">
+    <div id="catalog-modal" class="fixed inset-0 bg-stone-900/45 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-crema-200 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-crema-200 pb-4 mb-4 shrink-0">
                 <div class="flex items-center gap-2.5">
-                    <div class="p-2 bg-terracota-100 text-terracota-600 rounded-xl">
+                    <div class="p-2 bg-horno-100 text-horno-600 rounded-xl">
                         <i data-lucide="book-open" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h2 class="font-bold text-lg text-stone-900">Catálogo de Productos</h2>
-                        <p class="text-xs text-stone-500">Agregá productos y modificá los precios base</p>
+                        <h2 class="font-display font-bold text-lg text-stone-900">Catálogo de Productos</h2>
+                        <p class="text-xs text-stone-500">Agregá variedades y modificá los precios base</p>
                     </div>
                 </div>
-                <button onclick="toggleCatalogModal(false)" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100">
+                <button onclick="toggleCatalogModal(false)" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-crema-100 transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Agregar Nuevo Producto -->
             <form id="add-catalog-product-form" class="bg-crema-50 border border-crema-200 rounded-2xl p-4 mb-4 space-y-2.5 shrink-0">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
-                    <i data-lucide="plus-circle" class="w-4 h-4 text-terracota-600"></i> Agregar Nuevo Producto
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-horno-500"></i> Agregar Nuevo Producto
                 </h3>
                 <div class="flex flex-col sm:flex-row gap-2">
                     <input type="text" id="catalog-new-name" required placeholder="Nombre (ej: Pizza Napolitana)"
-                        class="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                        class="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-horno-500 focus:outline-none">
                     <div class="relative sm:w-32">
                         <span class="absolute left-3 top-2.5 text-xs font-bold text-stone-400">$</span>
                         <input type="number" id="catalog-new-price" required placeholder="Precio" min="0" step="100"
-                            class="w-full rounded-xl border border-stone-300 bg-white pl-7 pr-3 py-2 text-right text-sm font-semibold focus:border-terracota-500 focus:outline-none">
+                            class="w-full rounded-xl border border-stone-300 bg-white pl-7 pr-3 py-2 text-right text-sm font-semibold focus:border-horno-500 focus:outline-none">
                     </div>
-                    <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-terracota-600 hover:bg-terracota-700 text-white transition shrink-0">
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-horno-500 hover:bg-horno-600 text-white transition shrink-0">
                         Añadir
                     </button>
                 </div>
             </form>
 
-            <!-- Lista de Productos y Precios Base -->
             <form id="base-prices-form" class="flex flex-col flex-1 min-h-0">
                 <p class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2 shrink-0">Productos y Precios Base</p>
                 <div id="base-prices-list" class="space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
 
-                <div class="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between gap-2 shrink-0">
-                    <button type="button" onclick="resetDefaultPrices()" class="text-xs font-medium text-stone-500 hover:text-terracota-600 underline">
+                <div class="pt-4 mt-4 border-t border-crema-200 flex items-center justify-between gap-2 shrink-0">
+                    <button type="button" onclick="resetDefaultPrices()" class="text-xs font-medium text-stone-500 hover:text-horno-600 underline">
                         Restaurar precios iniciales
                     </button>
                     <div class="flex gap-2">
-                        <button type="button" onclick="toggleCatalogModal(false)" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 transition">
+                        <button type="button" onclick="toggleCatalogModal(false)" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 bg-crema-100 hover:bg-crema-200 transition">
                             Cerrar
                         </button>
                         <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-oliva-800 text-white hover:bg-oliva-900 transition flex items-center gap-1.5">
@@ -189,31 +219,30 @@
     </div>
 
     <!-- Modal / Menú de Registro y Edición de Clientes -->
-    <div id="clients-modal" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-stone-200 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between border-b border-stone-100 pb-4 mb-4 shrink-0">
+    <div id="clients-modal" class="fixed inset-0 bg-stone-900/45 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-crema-200 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-crema-200 pb-4 mb-4 shrink-0">
                 <div class="flex items-center gap-2.5">
-                    <div class="p-2 bg-oliva-100 text-oliva-800 rounded-xl">
+                    <div class="p-2 bg-oliva-100 text-oliva-700 rounded-xl">
                         <i data-lucide="contact" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h2 class="font-bold text-lg text-stone-900">Registro de Clientes</h2>
+                        <h2 class="font-display font-bold text-lg text-stone-900">Registro de Clientes</h2>
                         <p class="text-xs text-stone-500">Guardá o modificá tus clientes para autocompletarlos al tomar pedidos</p>
                     </div>
                 </div>
-                <button onclick="toggleClientsModal(false)" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100">
+                <button onclick="toggleClientsModal(false)" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-crema-100 transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Formulario Nuevo / Editar Cliente -->
             <form id="create-client-form" class="bg-crema-50 border border-crema-200 rounded-2xl p-4 mb-4 space-y-3 shrink-0">
                 <input type="hidden" id="editing-client-id" value="">
                 <div class="flex items-center justify-between">
                     <h3 id="client-form-heading" class="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
-                        <i data-lucide="user-plus" class="w-4 h-4 text-terracota-600"></i> Registrar Nuevo Cliente
+                        <i data-lucide="user-plus" class="w-4 h-4 text-horno-500"></i> Registrar Nuevo Cliente
                     </h3>
-                    <button type="button" id="cancel-client-edit-btn" onclick="cancelClientEdit()" class="hidden text-xs font-semibold text-terracota-600 hover:underline">
+                    <button type="button" id="cancel-client-edit-btn" onclick="cancelClientEdit()" class="hidden text-xs font-semibold text-horno-600 hover:underline">
                         Cancelar edición
                     </button>
                 </div>
@@ -221,168 +250,163 @@
                     <div>
                         <label for="client-name-input" class="block text-xs font-semibold text-stone-600 mb-1">Nombre *</label>
                         <input type="text" id="client-name-input" required placeholder="Ej: Los Nonos"
-                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-horno-500 focus:outline-none">
                     </div>
                     <div>
                         <label for="client-phone-input" class="block text-xs font-semibold text-stone-600 mb-1">Teléfono</label>
                         <input type="text" id="client-phone-input" placeholder="Ej: 342 5123456"
-                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-horno-500 focus:outline-none">
                     </div>
                     <div>
                         <label for="client-address-input" class="block text-xs font-semibold text-stone-600 mb-1">Dirección</label>
                         <input type="text" id="client-address-input" placeholder="Ej: San Martín 1234"
-                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-horno-500 focus:outline-none">
                     </div>
                     <div>
                         <label for="client-notes-input" class="block text-xs font-semibold text-stone-600 mb-1">Notas</label>
                         <input type="text" id="client-notes-input" placeholder="Ej: Paga con transferencia"
-                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-horno-500 focus:outline-none">
                     </div>
                 </div>
                 <div class="flex justify-end">
-                    <button type="submit" id="client-submit-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-terracota-600 hover:bg-terracota-700 text-white transition flex items-center gap-1.5">
+                    <button type="submit" id="client-submit-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-horno-500 hover:bg-horno-600 text-white transition flex items-center gap-1.5">
                         <i data-lucide="plus" class="w-4 h-4"></i> <span id="client-submit-text">Guardar Cliente</span>
                     </button>
                 </div>
             </form>
 
-            <!-- Lista de Clientes Registrados -->
             <div class="flex items-center justify-between mb-2 shrink-0">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Clientes Registrados</h3>
-                <span id="clients-count-badge" class="text-xs font-semibold text-stone-500">0 clientes</span>
+                <span id="clients-count-badge" class="text-xs font-semibold text-oliva-700 bg-oliva-100 px-2.5 py-0.5 rounded-full">0 clientes</span>
             </div>
             <div id="clients-list-container" class="space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
         </div>
     </div>
 
     <!-- Modal de Resumen por Día, Semana y Mes -->
-    <div id="summary-modal" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-xl border border-stone-200 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between border-b border-stone-100 pb-4 mb-4 shrink-0">
+    <div id="summary-modal" class="fixed inset-0 bg-stone-900/45 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-xl border border-crema-200 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-crema-200 pb-4 mb-4 shrink-0">
                 <div class="flex items-center gap-2.5">
-                    <div class="p-2 bg-terracota-100 text-terracota-600 rounded-xl">
+                    <div class="p-2 bg-trigo-100 text-horno-600 rounded-xl">
                         <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h2 class="font-bold text-lg text-stone-900">Resumen de Pedidos</h2>
+                        <h2 class="font-display font-bold text-lg text-stone-900">Resumen de Pedidos</h2>
                         <p class="text-xs text-stone-500">Totales agrupados por día, semana o mes</p>
                     </div>
                 </div>
-                <button onclick="toggleSummaryModal(false)" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100">
+                <button onclick="toggleSummaryModal(false)" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-crema-100 transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Pestañas de Periodo -->
-            <div class="flex gap-2 mb-4 border-b border-stone-100 pb-3 shrink-0">
+            <div class="flex gap-2 mb-4 border-b border-crema-200 pb-3 shrink-0">
                 <button type="button" id="summary-tab-day" onclick="switchSummaryTab('day')"
                     class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-oliva-800 text-white transition">
                     Por Día
                 </button>
                 <button type="button" id="summary-tab-week" onclick="switchSummaryTab('week')"
-                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition">
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-crema-100 text-stone-600 hover:bg-crema-200 transition">
                     Por Semana
                 </button>
                 <button type="button" id="summary-tab-month" onclick="switchSummaryTab('month')"
-                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition">
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-crema-100 text-stone-600 hover:bg-crema-200 transition">
                     Por Mes
                 </button>
             </div>
 
-            <!-- Contenido del Resumen -->
             <div id="summary-content-list" class="space-y-3 overflow-y-auto pr-1 flex-1"></div>
         </div>
     </div>
 
     <!-- Modal de Gestión de Usuarios, Permisos y Contraseña (Solo Administradora Delfina) -->
-    <div id="users-modal" class="fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-stone-200 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between border-b border-stone-100 pb-4 mb-4 shrink-0">
+    <div id="users-modal" class="fixed inset-0 bg-stone-900/45 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-crema-200 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-crema-200 pb-4 mb-4 shrink-0">
                 <div class="flex items-center gap-2.5">
-                    <div class="p-2 bg-oliva-100 text-oliva-800 rounded-xl">
+                    <div class="p-2 bg-oliva-100 text-oliva-700 rounded-xl">
                         <i data-lucide="shield-check" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h2 class="font-bold text-lg text-stone-900">Panel de Administración</h2>
+                        <h2 class="font-display font-bold text-lg text-stone-900">Panel de Administración</h2>
                         <p class="text-xs text-stone-500">Gestioná usuarios, sus funciones y tu contraseña</p>
                     </div>
                 </div>
-                <button onclick="toggleUsersModal(false)" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100">
+                <button onclick="toggleUsersModal(false)" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-crema-100 transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Pestañas del Panel Admin -->
-            <div class="flex gap-2 mb-4 border-b border-stone-100 pb-3 shrink-0">
+            <div class="flex gap-2 mb-4 border-b border-crema-200 pb-3 shrink-0">
                 <button type="button" id="tab-btn-users" onclick="switchUsersTab('users')"
                     class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-oliva-800 text-white transition flex items-center gap-1.5">
                     <i data-lucide="users" class="w-4 h-4"></i> Usuarios y Permisos
                 </button>
                 <button type="button" id="tab-btn-password" onclick="switchUsersTab('password')"
-                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition flex items-center gap-1.5">
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-crema-100 text-stone-600 hover:bg-crema-200 transition flex items-center gap-1.5">
                     <i data-lucide="key-round" class="w-4 h-4"></i> Mi Contraseña
                 </button>
             </div>
 
-            <!-- Contenido Pestaña 1: Usuarios y Permisos -->
             <div id="tab-content-users" class="overflow-y-auto pr-1 space-y-5 flex-1">
                 <form id="create-user-form" class="bg-crema-50 border border-crema-200 rounded-2xl p-4 space-y-3">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
-                        <i data-lucide="user-plus" class="w-4 h-4 text-terracota-600"></i> Crear Nuevo Usuario
+                        <i data-lucide="user-plus" class="w-4 h-4 text-horno-500"></i> Crear Nuevo Usuario
                     </h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label for="new-user-name" class="block text-xs font-semibold text-stone-600 mb-1">Nombre de usuario</label>
                             <input type="text" id="new-user-name" required placeholder="Ej: Juan"
-                                class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                                class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-horno-500 focus:outline-none">
                         </div>
                         <div>
                             <label for="new-user-pass" class="block text-xs font-semibold text-stone-600 mb-1">Contraseña</label>
                             <input type="text" id="new-user-pass" required minlength="4" placeholder="Mínimo 4 caracteres"
-                                class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                                class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-horno-500 focus:outline-none">
                         </div>
                     </div>
 
                     <div>
                         <p class="text-xs font-semibold text-stone-600 mb-2">Funciones habilitadas para este usuario:</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
-                                <input type="checkbox" id="perm-create" checked class="accent-terracota-600 w-4 h-4 rounded">
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-crema-200 cursor-pointer">
+                                <input type="checkbox" id="perm-create" checked class="accent-horno-500 w-4 h-4 rounded">
                                 <span class="font-medium text-stone-700">Realizar pedidos</span>
                             </label>
-                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
-                                <input type="checkbox" id="perm-deliver" checked class="accent-terracota-600 w-4 h-4 rounded">
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-crema-200 cursor-pointer">
+                                <input type="checkbox" id="perm-deliver" checked class="accent-horno-500 w-4 h-4 rounded">
                                 <span class="font-medium text-stone-700">Confirmar entregas y pagos</span>
                             </label>
-                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
-                                <input type="checkbox" id="perm-clients" checked class="accent-terracota-600 w-4 h-4 rounded">
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-crema-200 cursor-pointer">
+                                <input type="checkbox" id="perm-clients" checked class="accent-horno-500 w-4 h-4 rounded">
                                 <span class="font-medium text-stone-700">Registrar y editar clientes</span>
                             </label>
-                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
-                                <input type="checkbox" id="perm-catalog" class="accent-terracota-600 w-4 h-4 rounded">
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-crema-200 cursor-pointer">
+                                <input type="checkbox" id="perm-catalog" class="accent-horno-500 w-4 h-4 rounded">
                                 <span class="font-medium text-stone-700">Gestionar catálogo y precios</span>
                             </label>
-                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
-                                <input type="checkbox" id="perm-edit" class="accent-terracota-600 w-4 h-4 rounded">
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-crema-200 cursor-pointer">
+                                <input type="checkbox" id="perm-edit" class="accent-horno-500 w-4 h-4 rounded">
                                 <span class="font-medium text-stone-700">Editar pedidos</span>
                             </label>
-                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
-                                <input type="checkbox" id="perm-delete" class="accent-terracota-600 w-4 h-4 rounded">
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-crema-200 cursor-pointer">
+                                <input type="checkbox" id="perm-delete" class="accent-horno-500 w-4 h-4 rounded">
                                 <span class="font-medium text-stone-700">Eliminar pedidos</span>
                             </label>
-                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
-                                <input type="checkbox" id="perm-prices" class="accent-terracota-600 w-4 h-4 rounded">
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-crema-200 cursor-pointer">
+                                <input type="checkbox" id="perm-prices" class="accent-horno-500 w-4 h-4 rounded">
                                 <span class="font-medium text-stone-700">Cambiar precio en pedido</span>
                             </label>
-                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 cursor-pointer">
-                                <input type="checkbox" id="perm-export" class="accent-terracota-600 w-4 h-4 rounded">
+                            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-crema-200 cursor-pointer">
+                                <input type="checkbox" id="perm-export" class="accent-horno-500 w-4 h-4 rounded">
                                 <span class="font-medium text-stone-700">Exportar Excel (.xlsx)</span>
                             </label>
                         </div>
                     </div>
 
                     <div class="flex justify-end pt-1">
-                        <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-terracota-600 hover:bg-terracota-700 text-white transition flex items-center gap-1.5">
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-horno-500 hover:bg-horno-600 text-white transition flex items-center gap-1.5">
                             <i data-lucide="plus" class="w-4 h-4"></i> Crear Usuario
                         </button>
                     </div>
@@ -394,30 +418,29 @@
                 </div>
             </div>
 
-            <!-- Contenido Pestaña 2: Cambiar Contraseña de Delfina -->
             <div id="tab-content-password" class="hidden overflow-y-auto pr-1 flex-1">
                 <form id="admin-password-form" class="bg-crema-50 border border-crema-200 rounded-2xl p-5 space-y-4 max-w-md mx-auto">
                     <div>
-                        <h3 class="text-sm font-bold text-stone-800">Modificar contraseña de Administradora</h3>
+                        <h3 class="font-display text-sm font-bold text-stone-800">Modificar contraseña de Administradora</h3>
                         <p class="text-xs text-stone-500 mt-0.5">Actualizá tu clave de acceso para el usuario <strong>Delfina</strong>.</p>
                     </div>
 
                     <div>
                         <label for="admin-current-pass" class="block text-xs font-semibold text-stone-600 mb-1">Contraseña actual</label>
                         <input type="password" id="admin-current-pass" required
-                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-horno-500 focus:outline-none">
                     </div>
 
                     <div>
                         <label for="admin-new-pass" class="block text-xs font-semibold text-stone-600 mb-1">Nueva contraseña</label>
                         <input type="password" id="admin-new-pass" required minlength="4" placeholder="Mínimo 4 caracteres"
-                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-horno-500 focus:outline-none">
                     </div>
 
                     <div>
                         <label for="admin-confirm-pass" class="block text-xs font-semibold text-stone-600 mb-1">Confirmar nueva contraseña</label>
                         <input type="password" id="admin-confirm-pass" required minlength="4"
-                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-terracota-500 focus:outline-none">
+                            class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-horno-500 focus:outline-none">
                     </div>
 
                     <div class="pt-1 flex justify-end">
@@ -433,59 +456,68 @@
     <!-- CONTENEDOR PRINCIPAL DE LA APLICACIÓN -->
     <div id="app-wrapper" class="hidden flex-col min-h-screen flex-1">
 
-    <!-- CABECERA PRINCIPAL -->
-    <header class="bg-oliva-800 text-crema-50 shadow-md sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <!-- CABECERA PRINCIPAL PROFESIONAL Y CÁLIDA -->
+    <header class="bg-oliva-800 text-crema-50 shadow-md sticky top-0 z-30 border-b-2 border-horno-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Marca con Emblema Vectorial de Pizza -->
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-terracota-500 flex items-center justify-center shadow-inner text-white shrink-0">
-                    <i data-lucide="pizza" class="w-6 h-6"></i>
+                <div class="w-11 h-11 rounded-xl bg-oliva-900 border border-trigo-300/30 flex items-center justify-center shadow-inner shrink-0">
+                    <svg viewBox="0 0 60 60" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="30" cy="30" r="23" fill="#D99B26" fill-opacity="0.14" stroke="#ECC572" stroke-width="2.2"/>
+                        <path d="M30 7 L30 53 M7 30 L53 30" stroke="#ECC572" stroke-width="1.2" stroke-opacity="0.5"/>
+                        <circle cx="22" cy="22" r="3" fill="#C44D29"/>
+                        <circle cx="38" cy="23" r="2.8" fill="#C44D29"/>
+                        <circle cx="23" cy="38" r="2.8" fill="#C44D29"/>
+                        <circle cx="37" cy="37" r="3" fill="#C44D29"/>
+                        <circle cx="30" cy="30" r="2" fill="#68B084"/>
+                    </svg>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none text-white">DELFINA PIZZAS</h1>
-                    <p class="text-xs text-crema-200/80 mt-0.5">Gestión de Clientes y Pedidos</p>
+                    <h1 class="font-display text-lg sm:text-xl font-extrabold tracking-tight leading-none text-white">DELFINA PIZZAS</h1>
+                    <p class="text-[11px] text-crema-200/75 font-medium mt-0.5">Gestión de Clientes y Pedidos</p>
                 </div>
             </div>
 
             <!-- Controles de Cabecera -->
-            <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-                <div class="flex items-center bg-oliva-900/70 border border-oliva-700 rounded-xl px-3 py-1.5 text-xs sm:text-sm">
-                    <i data-lucide="calendar" class="w-4 h-4 text-terracota-500 mr-2 shrink-0"></i>
+            <div class="flex items-center gap-2 flex-wrap">
+                <div class="flex items-center bg-oliva-900/80 border border-white/10 rounded-xl px-3 py-1.5 text-xs sm:text-sm">
+                    <i data-lucide="calendar" class="w-4 h-4 text-trigo-300 mr-2 shrink-0"></i>
                     <label for="header-date" class="sr-only">Fecha de jornada</label>
                     <input type="date" id="header-date" class="bg-transparent text-crema-50 font-medium focus:outline-none cursor-pointer">
                 </div>
 
-                <button id="btn-summary" onclick="toggleSummaryModal(true)" class="flex items-center gap-1.5 bg-oliva-700 hover:bg-oliva-900 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-oliva-700/80">
-                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-terracota-500"></i>
+                <button id="btn-summary" onclick="toggleSummaryModal(true)" class="flex items-center gap-1.5 bg-oliva-700/80 hover:bg-oliva-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-white/10">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-trigo-300"></i>
                     <span>Resumen</span>
                 </button>
 
-                <button id="btn-catalog" onclick="toggleCatalogModal(true)" class="hidden items-center gap-1.5 bg-oliva-700 hover:bg-oliva-900 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-oliva-700/80">
-                    <i data-lucide="book-open" class="w-4 h-4 text-terracota-500"></i>
+                <button id="btn-catalog" onclick="toggleCatalogModal(true)" class="hidden items-center gap-1.5 bg-oliva-700/80 hover:bg-oliva-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-white/10">
+                    <i data-lucide="book-open" class="w-4 h-4 text-trigo-300"></i>
                     <span>Catálogo</span>
                 </button>
 
-                <button id="btn-clients" onclick="toggleClientsModal(true)" class="hidden items-center gap-1.5 bg-oliva-700 hover:bg-oliva-900 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-oliva-700/80">
-                    <i data-lucide="contact" class="w-4 h-4 text-terracota-500"></i>
+                <button id="btn-clients" onclick="toggleClientsModal(true)" class="hidden items-center gap-1.5 bg-oliva-700/80 hover:bg-oliva-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-white/10">
+                    <i data-lucide="contact" class="w-4 h-4 text-trigo-300"></i>
                     <span>Clientes</span>
                 </button>
 
-                <button id="btn-manage-users" onclick="toggleUsersModal(true)" class="hidden items-center gap-1.5 bg-oliva-700 hover:bg-oliva-900 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-oliva-700/80">
-                    <i data-lucide="users" class="w-4 h-4 text-terracota-500"></i>
+                <button id="btn-manage-users" onclick="toggleUsersModal(true)" class="hidden items-center gap-1.5 bg-oliva-700/80 hover:bg-oliva-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition border border-white/10">
+                    <i data-lucide="users" class="w-4 h-4 text-trigo-300"></i>
                     <span>Usuarios</span>
                 </button>
 
-                <button id="btn-export-csv" onclick="exportToExcel()" class="flex items-center gap-1.5 bg-terracota-600 hover:bg-terracota-500 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shadow-xs">
+                <button id="btn-export-csv" onclick="exportToExcel()" class="flex items-center gap-1.5 bg-horno-500 hover:bg-horno-600 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shadow-xs">
                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Exportar Excel</span>
                     <span class="sm:hidden">XLSX</span>
                 </button>
 
-                <div class="flex items-center gap-2 pl-2 border-l border-oliva-700">
+                <div class="flex items-center gap-2 pl-2 border-l border-white/15">
                     <div class="hidden md:flex flex-col text-right leading-tight">
                         <span id="header-user-name" class="text-xs font-bold text-white">Delfina</span>
-                        <span id="header-user-role" class="text-[10px] text-crema-200/80 uppercase tracking-wider">Admin</span>
+                        <span id="header-user-role" class="text-[10px] text-trigo-300 uppercase tracking-wider font-semibold">Admin</span>
                     </div>
-                    <button onclick="logout()" title="Cerrar sesión" class="flex items-center gap-1.5 bg-oliva-900/80 hover:bg-red-700 text-crema-100 hover:text-white px-2.5 py-2 rounded-xl text-xs font-semibold transition border border-oliva-700">
+                    <button onclick="logout()" title="Cerrar sesión" class="flex items-center gap-1.5 bg-oliva-900/70 hover:bg-red-700/90 text-crema-100 hover:text-white px-2.5 py-2 rounded-xl text-xs font-semibold transition border border-white/10">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
                         <span class="hidden sm:inline">Salir</span>
                     </button>
@@ -500,45 +532,52 @@
         <!-- TARJETAS RESUMEN -->
         <section aria-label="Resumen de Ventas y Producción" class="grid grid-cols-1 md:grid-cols-12 gap-4">
             <!-- Total Pagado y Total Adeudado -->
-            <div class="md:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-crema-200 shadow-xs flex flex-col justify-between">
-                <div class="grid grid-cols-2 gap-3 divide-x divide-stone-100">
+            <div class="md:col-span-5 bg-white rounded-2xl p-5 border border-crema-200 shadow-xs flex flex-col justify-between">
+                <div class="grid grid-cols-2 gap-3 divide-x divide-crema-200">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-oliva-700 flex items-center gap-1">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-oliva-600 flex items-center gap-1">
                             <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Total Pagado
                         </p>
-                        <p id="kpi-total-paid" class="text-xl sm:text-2xl font-extrabold text-oliva-800 mt-1">$0</p>
+                        <p id="kpi-total-paid" class="font-display text-2xl sm:text-3xl font-extrabold text-oliva-800 mt-1">$0</p>
                     </div>
                     <div class="pl-3">
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-terracota-600 flex items-center gap-1">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-horno-500 flex items-center gap-1">
                             <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Total Adeudado
                         </p>
-                        <p id="kpi-total-owed" class="text-xl sm:text-2xl font-extrabold text-terracota-600 mt-1">$0</p>
+                        <p id="kpi-total-owed" class="font-display text-2xl sm:text-3xl font-extrabold text-horno-600 mt-1">$0</p>
                     </div>
                 </div>
-                <div class="flex items-center justify-between text-[11px] text-stone-400 mt-2.5 pt-2 border-t border-stone-100">
+                <div class="flex items-center justify-between text-[11px] text-stone-500 mt-3 pt-2.5 border-t border-crema-100">
                     <span id="kpi-filter-label">Todos los pedidos registrados</span>
-                    <span>Total: <strong id="kpi-total-sales" class="text-stone-600">$0</strong></span>
+                    <span>Total: <strong id="kpi-total-sales" class="text-stone-800">$0</strong></span>
                 </div>
             </div>
 
             <!-- Pedidos -->
-            <div class="md:col-span-2 bg-white rounded-2xl p-4 sm:p-5 border border-crema-200 shadow-xs flex flex-col justify-center">
-                <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Pedidos</p>
+            <div class="md:col-span-2 bg-white rounded-2xl p-5 border border-crema-200 shadow-xs flex flex-col justify-center">
+                <p class="text-xs font-bold uppercase tracking-wider text-stone-500">Pedidos</p>
                 <div class="flex items-baseline gap-2 mt-1">
-                    <p id="kpi-total-orders" class="text-2xl sm:text-3xl font-extrabold text-terracota-600">0</p>
+                    <p id="kpi-total-orders" class="font-display text-3xl font-extrabold text-horno-600">0</p>
                     <span class="text-xs text-stone-500 font-medium">cargados</span>
                 </div>
                 <p id="kpi-delivery-stats" class="text-[11px] text-stone-500 mt-1">0 entregados</p>
             </div>
 
-            <!-- Unidades a producir -->
-            <div class="md:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-crema-200 shadow-xs">
-                <div class="flex items-center justify-between mb-2.5">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
-                        <i data-lucide="chef-hat" class="w-4 h-4 text-terracota-600"></i>
-                        Total Unidades a Producir
+            <!-- Unidades a producir con ilustración minimalista de porción -->
+            <div class="md:col-span-5 bg-white rounded-2xl p-5 border border-crema-200 shadow-xs">
+                <div class="flex items-center justify-between mb-3">
+                    <p class="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-2">
+                        <!-- Ilustración SVG de trazo fino: Porción de pizza -->
+                        <svg viewBox="0 0 32 32" class="w-5 h-5 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 10 Q16 4 27 10 L16 28 Z" fill="#FDF5E2" stroke="#C44D29" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M7.5 13 Q16 9 24.5 13" stroke="#D99B26" stroke-width="1.8" stroke-linecap="round"/>
+                            <circle cx="14" cy="17" r="1.7" fill="#C44D29"/>
+                            <circle cx="18.5" cy="19.5" r="1.5" fill="#C44D29"/>
+                            <circle cx="16" cy="23" r="1.2" fill="#355E47"/>
+                        </svg>
+                        Unidades a Producir
                     </p>
-                    <span id="kpi-total-units" class="text-xs font-bold bg-crema-100 text-stone-700 px-2.5 py-0.5 rounded-full">0 unid.</span>
+                    <span id="kpi-total-units" class="text-xs font-bold bg-crema-100 text-oliva-800 px-2.5 py-0.5 rounded-full border border-crema-200">0 unid.</span>
                 </div>
                 <div id="production-summary-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
             </div>
@@ -550,13 +589,13 @@
             <!-- FORMULARIO DE NUEVO / EDITAR PEDIDO -->
             <section id="order-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-crema-200 shadow-xs overflow-hidden">
                 <div id="form-header" class="bg-crema-100/80 px-5 py-4 border-b border-crema-200 flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span id="form-badge-icon" class="w-7 h-7 rounded-lg bg-terracota-600 text-white flex items-center justify-center">
+                    <div class="flex items-center gap-2.5">
+                        <span id="form-badge-icon" class="w-7 h-7 rounded-lg bg-horno-500 text-white flex items-center justify-center shadow-2xs">
                             <i data-lucide="plus" class="w-4 h-4"></i>
                         </span>
-                        <h2 id="form-title" class="font-bold text-base text-stone-900">Registrar Nuevo Pedido</h2>
+                        <h2 id="form-title" class="font-display font-bold text-base text-stone-900">Registrar Nuevo Pedido</h2>
                     </div>
-                    <button type="button" id="cancel-edit-btn" onclick="cancelEditMode()" class="hidden text-xs font-semibold text-terracota-600 hover:text-terracota-700 bg-terracota-100 px-2.5 py-1 rounded-lg">
+                    <button type="button" id="cancel-edit-btn" onclick="cancelEditMode()" class="hidden text-xs font-semibold text-horno-600 hover:text-horno-700 bg-horno-100 px-2.5 py-1 rounded-lg">
                         Cancelar edición
                     </button>
                 </div>
@@ -568,13 +607,13 @@
                         <div class="sm:col-span-5">
                             <label for="order-date" class="block text-xs font-semibold text-stone-600 mb-1">FECHA</label>
                             <input type="date" id="order-date" required
-                                class="w-full rounded-xl border border-stone-300 bg-crema-50/50 px-3 py-2.5 text-sm font-medium text-stone-800 focus:border-terracota-500 focus:ring-2 focus:ring-terracota-500/20 focus:outline-none">
+                                class="w-full rounded-xl border border-stone-300 bg-crema-50/50 px-3 py-2.5 text-sm font-medium text-stone-800 focus:border-horno-500 focus:ring-2 focus:ring-horno-500/15 focus:outline-none">
                         </div>
                         <div class="sm:col-span-7 relative">
                             <label for="order-client" class="block text-xs font-semibold text-stone-600 mb-1">CLIENTE</label>
                             <div class="relative">
                                 <input type="text" id="order-client" list="clients-datalist" placeholder="Ej: Los Nonos" required autocomplete="off"
-                                    class="w-full rounded-xl border border-stone-300 bg-crema-50/50 pl-3 pr-8 py-2.5 text-sm font-medium text-stone-800 focus:border-terracota-500 focus:ring-2 focus:ring-terracota-500/20 focus:outline-none">
+                                    class="w-full rounded-xl border border-stone-300 bg-crema-50/50 pl-3 pr-8 py-2.5 text-sm font-medium text-stone-800 focus:border-horno-500 focus:ring-2 focus:ring-horno-500/15 focus:outline-none">
                                 <i data-lucide="user" class="w-4 h-4 text-stone-400 absolute right-3 top-3 pointer-events-none"></i>
                             </div>
                             <datalist id="clients-datalist"></datalist>
@@ -587,13 +626,13 @@
                         <div class="grid grid-cols-2 gap-2">
                             <label class="cursor-pointer">
                                 <input type="radio" name="order-payment-status" value="paid" class="peer sr-only">
-                                <div class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-stone-300 bg-white text-xs font-bold text-stone-600 peer-checked:bg-oliva-100 peer-checked:border-oliva-700 peer-checked:text-oliva-800 transition">
+                                <div class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-stone-300 bg-white text-xs font-bold text-stone-600 peer-checked:bg-oliva-100 peer-checked:border-oliva-600 peer-checked:text-oliva-800 transition">
                                     <i data-lucide="check-circle-2" class="w-4 h-4"></i> Pagado
                                 </div>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="order-payment-status" value="owed" checked class="peer sr-only">
-                                <div class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-stone-300 bg-white text-xs font-bold text-stone-600 peer-checked:bg-terracota-100 peer-checked:border-terracota-600 peer-checked:text-terracota-700 transition">
+                                <div class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-stone-300 bg-white text-xs font-bold text-stone-600 peer-checked:bg-horno-100 peer-checked:border-horno-500 peer-checked:text-horno-700 transition">
                                     <i data-lucide="clock" class="w-4 h-4"></i> Debe
                                 </div>
                             </label>
@@ -601,7 +640,7 @@
                     </div>
 
                     <div class="pt-1">
-                        <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-stone-400 px-1 pb-1.5 border-b border-stone-100">
+                        <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-stone-400 px-1 pb-1.5 border-b border-crema-200">
                             <span>Producto</span>
                             <div class="flex items-center gap-3">
                                 <span class="w-24 text-center">Cant.</span>
@@ -609,7 +648,7 @@
                             </div>
                         </div>
 
-                        <div id="order-products-container" class="divide-y divide-stone-100"></div>
+                        <div id="order-products-container" class="divide-y divide-crema-100"></div>
                     </div>
 
                     <div class="bg-oliva-800 text-white rounded-2xl p-4 flex items-center justify-between shadow-inner">
@@ -618,15 +657,15 @@
                             <span id="order-items-count-preview" class="text-xs text-crema-200/70">0 unidades seleccionadas</span>
                         </div>
                         <div class="text-right">
-                            <span id="order-live-total" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">$0</span>
+                            <span id="order-live-total" class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">$0</span>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-2.5 pt-1">
-                        <button type="button" onclick="resetOrderForm()" class="px-4 py-3 rounded-xl border border-stone-300 text-stone-600 hover:bg-stone-100 text-sm font-semibold transition">
+                        <button type="button" onclick="resetOrderForm()" class="px-4 py-3 rounded-xl border border-stone-300 text-stone-600 hover:bg-crema-100 text-sm font-semibold transition">
                             Limpiar
                         </button>
-                        <button type="submit" id="submit-order-btn" class="flex-1 bg-terracota-600 hover:bg-terracota-700 text-white py-3 px-5 rounded-xl text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+                        <button type="submit" id="submit-order-btn" class="flex-1 bg-horno-500 hover:bg-horno-600 text-white py-3 px-5 rounded-xl font-display text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
                             <i data-lucide="save" class="w-4 h-4"></i>
                             <span id="submit-order-text">Guardar Pedido</span>
                         </button>
@@ -639,30 +678,30 @@
                 <div class="bg-crema-100/80 px-5 py-4 border-b border-crema-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-center gap-2">
                         <i data-lucide="table-2" class="w-5 h-5 text-oliva-800"></i>
-                        <h2 class="font-bold text-base text-stone-900">Planilla de Pedidos</h2>
+                        <h2 class="font-display font-bold text-base text-stone-900">Planilla de Pedidos</h2>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
                         <div class="relative flex-1 sm:flex-initial">
                             <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-2.5"></i>
                             <input type="text" id="filter-client" placeholder="Buscar cliente..."
-                                class="w-full sm:w-32 rounded-xl border border-stone-300 bg-white pl-8 pr-3 py-1.5 text-xs font-medium text-stone-700 focus:border-terracota-500 focus:outline-none">
+                                class="w-full sm:w-32 rounded-xl border border-stone-300 bg-white pl-8 pr-3 py-1.5 text-xs font-medium text-stone-700 focus:border-horno-500 focus:outline-none">
                         </div>
                         <input type="date" id="filter-date" title="Filtrar por fecha"
-                            class="rounded-xl border border-stone-300 bg-white px-2 py-1.5 text-xs font-medium text-stone-700 focus:border-terracota-500 focus:outline-none">
+                            class="rounded-xl border border-stone-300 bg-white px-2 py-1.5 text-xs font-medium text-stone-700 focus:border-horno-500 focus:outline-none">
                         <select id="filter-status" title="Filtrar por entrega"
-                            class="rounded-xl border border-stone-300 bg-white px-2 py-1.5 text-xs font-medium text-stone-700 focus:border-terracota-500 focus:outline-none">
+                            class="rounded-xl border border-stone-300 bg-white px-2 py-1.5 text-xs font-medium text-stone-700 focus:border-horno-500 focus:outline-none">
                             <option value="all">Entrega: Todos</option>
                             <option value="pending">Pendientes</option>
                             <option value="delivered">Entregados</option>
                         </select>
                         <select id="filter-payment" title="Filtrar por pago"
-                            class="rounded-xl border border-stone-300 bg-white px-2 py-1.5 text-xs font-medium text-stone-700 focus:border-terracota-500 focus:outline-none">
+                            class="rounded-xl border border-stone-300 bg-white px-2 py-1.5 text-xs font-medium text-stone-700 focus:border-horno-500 focus:outline-none">
                             <option value="all">Pago: Todos</option>
                             <option value="paid">Pagados</option>
                             <option value="owed">Adeudados</option>
                         </select>
-                        <button type="button" id="clear-filters-btn" onclick="clearFilters()" class="hidden text-xs font-semibold text-terracota-600 hover:underline px-1">
+                        <button type="button" id="clear-filters-btn" onclick="clearFilters()" class="hidden text-xs font-semibold text-horno-600 hover:underline px-1">
                             Limpiar
                         </button>
                     </div>
@@ -681,15 +720,22 @@
                                 <th class="py-3 px-3 text-center">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody id="orders-table-body" class="divide-y divide-stone-100 text-sm"></tbody>
+                        <tbody id="orders-table-body" class="divide-y divide-crema-100 text-sm"></tbody>
                     </table>
                 </div>
 
+                <!-- Estado Vacío con Ilustración Minimalista de Caja de Pizza -->
                 <div id="empty-state" class="hidden py-12 px-4 text-center">
-                    <div class="w-12 h-12 rounded-full bg-crema-100 text-stone-400 flex items-center justify-center mx-auto mb-3">
-                        <i data-lucide="clipboard-list" class="w-6 h-6"></i>
-                    </div>
-                    <p class="text-sm font-semibold text-stone-700">No se encontraron pedidos</p>
+                    <svg viewBox="0 0 110 88" class="w-24 h-20 mx-auto mb-3" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="18" y="32" width="74" height="42" rx="6" fill="#FAF8F5" stroke="#D6CBB8" stroke-width="2"/>
+                        <path d="M14 34 L55 14 L96 34 Z" fill="#F4EFE6" stroke="#D6CBB8" stroke-width="2" stroke-linejoin="round"/>
+                        <circle cx="55" cy="53" r="14" fill="#FDF5E2" stroke="#D99B26" stroke-width="1.8"/>
+                        <path d="M55 39 L55 67 M41 53 L69 53" stroke="#D99B26" stroke-width="1" stroke-opacity="0.5"/>
+                        <circle cx="50" cy="49" r="2.2" fill="#C44D29"/>
+                        <circle cx="60" cy="50" r="2" fill="#C44D29"/>
+                        <circle cx="54" cy="58" r="2.2" fill="#C44D29"/>
+                    </svg>
+                    <p class="font-display text-sm font-bold text-stone-700">No se encontraron pedidos</p>
                     <p class="text-xs text-stone-500 mt-1">Registrá un nuevo pedido desde el formulario o limpiá los filtros activos.</p>
                 </div>
             </section>
@@ -697,9 +743,9 @@
     </main>
 
     <!-- PIE DE PÁGINA -->
-    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between text-xs text-stone-400 border-t border-crema-200/70 mt-8">
+    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between text-xs text-stone-400 border-t border-crema-200 mt-8">
         <p>DELFINA PIZZAS &bull; Sistema de Gestión Local (Datos guardados automáticamente en este navegador)</p>
-        <button id="btn-reset-demo" onclick="confirmResetDemoData()" class="mt-2 sm:mt-0 hover:text-terracota-600 underline transition">
+        <button id="btn-reset-demo" onclick="confirmResetDemoData()" class="mt-2 sm:mt-0 hover:text-horno-600 underline transition">
             Restaurar datos de ejemplo de la planilla
         </button>
     </footer>
@@ -913,7 +959,7 @@
             document.getElementById('login-form').reset();
 
             updateAuthView();
-            showToast(`¡Bienvenido/a, ${currentUser.username}!`);
+            showToast(`Bienvenido/a, ${currentUser.username}.`);
         }
 
         function logout() {
@@ -1054,7 +1100,7 @@
                 const isActive = qty > 0;
 
                 const row = document.createElement('div');
-                row.className = `py-3 px-1 flex items-center justify-between gap-2 transition-colors rounded-lg ${isActive ? 'bg-terracota-100/40' : ''}`;
+                row.className = `py-3 px-2 flex items-center justify-between gap-2 transition-colors rounded-xl ${isActive ? 'bg-horno-100/45' : ''}`;
 
                 row.innerHTML = `
                     <div class="min-w-0 flex-1 pr-1">
@@ -1063,7 +1109,7 @@
                     </div>
 
                     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                        <div class="flex items-center border border-stone-300 rounded-xl bg-white overflow-hidden shadow-2xs">
+                        <div class="flex items-center border border-stone-300 rounded-xl bg-white overflow-hidden">
                             <button type="button" onclick="adjustQty('${prod.id}', -1)" aria-label="Restar ${prod.name}"
                                 class="w-8 h-8 flex items-center justify-center text-stone-600 hover:bg-crema-100 active:bg-crema-200 font-bold text-base select-none transition">
                                 −
@@ -1074,7 +1120,7 @@
                                 oninput="setQty('${prod.id}', this.value)"
                                 class="w-9 text-center text-sm font-bold text-stone-900 focus:outline-none bg-transparent">
                             <button type="button" onclick="adjustQty('${prod.id}', 1)" aria-label="Sumar ${prod.name}"
-                                class="w-8 h-8 flex items-center justify-center text-terracota-600 hover:bg-terracota-100 active:bg-terracota-200 font-bold text-base select-none transition">
+                                class="w-8 h-8 flex items-center justify-center text-horno-600 hover:bg-horno-100 active:bg-horno-100 font-bold text-base select-none transition">
                                 +
                             </button>
                         </div>
@@ -1084,7 +1130,7 @@
                             <input type="number" min="0" step="100" value="${price}"
                                 data-price-id="${prod.id}"
                                 ${canEditPrices ? `oninput="setPrice('${prod.id}', this.value)"` : 'readonly'}
-                                class="w-full rounded-xl border ${canEditPrices ? 'border-stone-300 bg-white text-stone-800 focus:border-terracota-500' : 'border-stone-200 bg-stone-100 text-stone-500 cursor-not-allowed'} pl-6 pr-2 py-1.5 text-right text-sm font-semibold focus:outline-none">
+                                class="w-full rounded-xl border ${canEditPrices ? 'border-stone-300 bg-white text-stone-800 focus:border-horno-500' : 'border-stone-200 bg-stone-100 text-stone-500 cursor-not-allowed'} pl-6 pr-2 py-1.5 text-right text-sm font-semibold focus:outline-none">
                         </div>
                     </div>
                 `;
@@ -1227,7 +1273,7 @@
             document.getElementById('form-title').textContent = 'Registrar Nuevo Pedido';
             document.getElementById('submit-order-text').textContent = 'Guardar Pedido';
             document.getElementById('cancel-edit-btn').classList.add('hidden');
-            document.getElementById('form-badge-icon').className = 'w-7 h-7 rounded-lg bg-terracota-600 text-white flex items-center justify-center';
+            document.getElementById('form-badge-icon').className = 'w-7 h-7 rounded-lg bg-horno-500 text-white flex items-center justify-center shadow-2xs';
             document.getElementById('form-badge-icon').innerHTML = '<i data-lucide="plus" class="w-4 h-4"></i>';
 
             resetFormValuesToBase();
@@ -1256,7 +1302,7 @@
             document.getElementById('form-title').textContent = 'Editando Pedido';
             document.getElementById('submit-order-text').textContent = 'Actualizar Pedido';
             document.getElementById('cancel-edit-btn').classList.remove('hidden');
-            document.getElementById('form-badge-icon').className = 'w-7 h-7 rounded-lg bg-oliva-800 text-white flex items-center justify-center';
+            document.getElementById('form-badge-icon').className = 'w-7 h-7 rounded-lg bg-oliva-700 text-white flex items-center justify-center shadow-2xs';
             document.getElementById('form-badge-icon').innerHTML = '<i data-lucide="pencil" class="w-4 h-4"></i>';
 
             applyPermissionsToUI();
@@ -1375,7 +1421,7 @@
                             <span class="absolute left-3 top-2 text-xs font-bold text-stone-400">$</span>
                             <input type="number" id="base-price-input-${prod.id}" data-prod-id="${prod.id}"
                                 value="${prod.basePrice}" min="0" step="100" required
-                                class="w-full rounded-xl border border-stone-300 bg-white pl-7 pr-3 py-1.5 text-right text-sm font-bold text-stone-900 focus:border-terracota-500 focus:outline-none">
+                                class="w-full rounded-xl border border-stone-300 bg-white pl-7 pr-3 py-1.5 text-right text-sm font-bold text-stone-900 focus:border-horno-500 focus:outline-none">
                         </div>
                         <button type="button" onclick="removeCatalogProduct('${prod.id}')" title="Quitar del catálogo"
                             class="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">
@@ -1576,7 +1622,7 @@
             document.getElementById('client-address-input').value = target.address || '';
             document.getElementById('client-notes-input').value = target.notes || '';
 
-            document.getElementById('client-form-heading').innerHTML = '<i data-lucide="pencil" class="w-4 h-4 text-oliva-800"></i> Editando Cliente';
+            document.getElementById('client-form-heading').innerHTML = '<i data-lucide="pencil" class="w-4 h-4 text-oliva-700"></i> Editando Cliente';
             document.getElementById('client-submit-text').textContent = 'Guardar Cambios';
             document.getElementById('cancel-client-edit-btn').classList.remove('hidden');
             document.getElementById('client-name-input').focus();
@@ -1586,7 +1632,7 @@
         function cancelClientEdit() {
             document.getElementById('editing-client-id').value = '';
             document.getElementById('create-client-form').reset();
-            document.getElementById('client-form-heading').innerHTML = '<i data-lucide="user-plus" class="w-4 h-4 text-terracota-600"></i> Registrar Nuevo Cliente';
+            document.getElementById('client-form-heading').innerHTML = '<i data-lucide="user-plus" class="w-4 h-4 text-horno-500"></i> Registrar Nuevo Cliente';
             document.getElementById('client-submit-text').textContent = 'Guardar Cliente';
             document.getElementById('cancel-client-edit-btn').classList.add('hidden');
             lucide.createIcons();
@@ -1601,7 +1647,7 @@
 
             if (clients.length === 0) {
                 container.innerHTML = `
-                    <div class="text-center py-6 bg-stone-50 rounded-2xl border border-stone-200 text-xs text-stone-500">
+                    <div class="text-center py-6 bg-crema-50 rounded-2xl border border-crema-200 text-xs text-stone-500">
                         Todavía no hay clientes registrados.
                     </div>
                 `;
@@ -1610,19 +1656,19 @@
 
             clients.forEach(c => {
                 const card = document.createElement('div');
-                card.className = 'bg-white border border-stone-200 rounded-2xl p-3.5 flex items-start justify-between gap-3 shadow-2xs';
+                card.className = 'bg-white border border-crema-200 rounded-2xl p-3.5 flex items-start justify-between gap-3 shadow-2xs';
                 card.innerHTML = `
                     <div class="min-w-0 flex-1">
                         <p class="font-bold text-sm text-stone-900 truncate">${c.name}</p>
                         <div class="flex flex-wrap gap-x-3 gap-y-1 mt-1 text-xs text-stone-500">
-                            ${c.phone ? `<span class="inline-flex items-center gap-1"><i data-lucide="phone" class="w-3 h-3 text-terracota-600"></i> ${c.phone}</span>` : ''}
-                            ${c.address ? `<span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3 text-oliva-700"></i> ${c.address}</span>` : ''}
+                            ${c.phone ? `<span class="inline-flex items-center gap-1"><i data-lucide="phone" class="w-3 h-3 text-horno-500"></i> ${c.phone}</span>` : ''}
+                            ${c.address ? `<span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3 text-oliva-600"></i> ${c.address}</span>` : ''}
                         </div>
                         ${c.notes ? `<p class="text-[11px] text-stone-400 mt-1 italic">${c.notes}</p>` : ''}
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
                         <button type="button" onclick="editClient('${c.id}')" title="Editar cliente"
-                            class="p-1.5 text-stone-400 hover:text-oliva-800 hover:bg-oliva-100 rounded-lg transition">
+                            class="p-1.5 text-stone-400 hover:text-oliva-700 hover:bg-oliva-100 rounded-lg transition">
                             <i data-lucide="pencil" class="w-4 h-4"></i>
                         </button>
                         <button type="button" onclick="deleteClient('${c.id}')" title="Eliminar cliente"
@@ -1680,7 +1726,7 @@
                 const btn = document.getElementById(`summary-tab-${t}`);
                 btn.className = t === tab
                     ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-oliva-800 text-white transition'
-                    : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition';
+                    : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-crema-100 text-stone-600 hover:bg-crema-200 transition';
             });
             renderSummaryList(tab);
         }
@@ -1714,7 +1760,7 @@
 
             if (orders.length === 0) {
                 container.innerHTML = `
-                    <div class="text-center py-10 bg-stone-50 rounded-2xl border border-stone-200 text-sm text-stone-500">
+                    <div class="text-center py-10 bg-crema-50 rounded-2xl border border-crema-200 text-sm text-stone-500">
                         Todavía no hay pedidos registrados para resumir.
                     </div>
                 `;
@@ -1767,26 +1813,26 @@
 
             sortedGroups.forEach(g => {
                 const card = document.createElement('div');
-                card.className = 'bg-crema-50/70 border border-crema-200 rounded-2xl p-4 space-y-3';
+                card.className = 'bg-crema-50 border border-crema-200 rounded-2xl p-4 space-y-3';
                 card.innerHTML = `
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h3 class="font-bold text-sm sm:text-base text-stone-900">${g.label}</h3>
+                            <h3 class="font-display font-bold text-sm sm:text-base text-stone-900">${g.label}</h3>
                             <p class="text-xs text-stone-500">${g.orderCount} pedido${g.orderCount === 1 ? '' : 's'} &bull; ${g.deliveredCount} entregado${g.deliveredCount === 1 ? '' : 's'} &bull; ${g.totalUnits} unidades</p>
                         </div>
                         <div class="text-right">
                             <span class="text-[10px] uppercase tracking-wider font-bold text-stone-400 block">Total Periodo</span>
-                            <span class="text-lg font-extrabold text-stone-900">${formatARS(g.total)}</span>
+                            <span class="font-display text-lg font-extrabold text-stone-900">${formatARS(g.total)}</span>
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2 pt-2 border-t border-crema-200/80">
-                        <div class="bg-white rounded-xl px-3 py-2 border border-stone-200 flex items-center justify-between">
-                            <span class="text-xs font-semibold text-oliva-700">Pagado</span>
-                            <span class="text-sm font-extrabold text-oliva-800">${formatARS(g.paid)}</span>
+                        <div class="bg-white rounded-xl px-3 py-2 border border-crema-200 flex items-center justify-between">
+                            <span class="text-xs font-semibold text-oliva-600">Pagado</span>
+                            <span class="font-display text-sm font-extrabold text-oliva-800">${formatARS(g.paid)}</span>
                         </div>
-                        <div class="bg-white rounded-xl px-3 py-2 border border-stone-200 flex items-center justify-between">
-                            <span class="text-xs font-semibold text-terracota-600">Adeudado</span>
-                            <span class="text-sm font-extrabold text-terracota-600">${formatARS(g.owed)}</span>
+                        <div class="bg-white rounded-xl px-3 py-2 border border-crema-200 flex items-center justify-between">
+                            <span class="text-xs font-semibold text-horno-500">Adeudado</span>
+                            <span class="font-display text-sm font-extrabold text-horno-600">${formatARS(g.owed)}</span>
                         </div>
                     </div>
                 `;
@@ -1823,13 +1869,13 @@
 
             if (tabName === 'users') {
                 btnUsers.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-oliva-800 text-white transition flex items-center gap-1.5';
-                btnPass.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition flex items-center gap-1.5';
+                btnPass.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-crema-100 text-stone-600 hover:bg-crema-200 transition flex items-center gap-1.5';
                 contentUsers.classList.remove('hidden');
                 contentPass.classList.add('hidden');
                 renderUsersList();
             } else {
                 btnPass.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-oliva-800 text-white transition flex items-center gap-1.5';
-                btnUsers.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition flex items-center gap-1.5';
+                btnUsers.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-crema-100 text-stone-600 hover:bg-crema-200 transition flex items-center gap-1.5';
                 contentPass.classList.remove('hidden');
                 contentUsers.classList.add('hidden');
                 document.getElementById('admin-password-form').reset();
@@ -1890,7 +1936,7 @@
 
             if (regularUsers.length === 0) {
                 container.innerHTML = `
-                    <div class="text-center py-6 bg-stone-50 rounded-2xl border border-stone-200 text-xs text-stone-500">
+                    <div class="text-center py-6 bg-crema-50 rounded-2xl border border-crema-200 text-xs text-stone-500">
                         Todavía no creaste usuarios adicionales. Usá el formulario de arriba para agregar uno.
                     </div>
                 `;
@@ -1910,13 +1956,13 @@
 
             regularUsers.forEach(u => {
                 const card = document.createElement('div');
-                card.className = 'bg-white border border-stone-200 rounded-2xl p-4 space-y-3 shadow-2xs';
+                card.className = 'bg-white border border-crema-200 rounded-2xl p-4 space-y-3 shadow-2xs';
 
                 const checkboxesHTML = permLabels.map(p => `
                     <label class="flex items-center gap-1.5 text-xs text-stone-700 cursor-pointer bg-crema-50 px-2.5 py-1.5 rounded-lg border border-crema-200">
                         <input type="checkbox" ${u.permissions?.[p.key] ? 'checked' : ''}
                             onchange="toggleUserPermission('${u.id}', '${p.key}', this.checked)"
-                            class="accent-terracota-600 w-3.5 h-3.5 rounded">
+                            class="accent-horno-500 w-3.5 h-3.5 rounded">
                         <span>${p.label}</span>
                     </label>
                 `).join('');
@@ -1924,7 +1970,7 @@
                 card.innerHTML = `
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-terracota-100 text-terracota-700 flex items-center justify-center font-bold text-sm">
+                            <div class="w-8 h-8 rounded-xl bg-horno-100 text-horno-700 flex items-center justify-center font-bold text-sm">
                                 ${u.username.charAt(0).toUpperCase()}
                             </div>
                             <div>
@@ -2109,10 +2155,10 @@
                 const count = unitsByProduct[p.id] || 0;
                 const shortName = p.name.replace(/^Pizza\s+/i, '');
                 const badge = document.createElement('div');
-                badge.className = `rounded-xl px-2.5 py-2 border text-center transition ${count > 0 ? 'bg-crema-100/90 border-crema-200' : 'bg-stone-50 border-stone-100 opacity-70'}`;
+                badge.className = `rounded-xl px-2.5 py-2 border text-center transition ${count > 0 ? 'bg-crema-100/90 border-crema-200' : 'bg-crema-50 border-crema-100 opacity-70'}`;
                 badge.innerHTML = `
                     <span class="block text-[11px] font-medium text-stone-500 truncate" title="${p.name}">${shortName}</span>
-                    <span class="block text-base font-extrabold ${count > 0 ? 'text-oliva-800' : 'text-stone-400'}">${count}</span>
+                    <span class="block font-display text-base font-extrabold ${count > 0 ? 'text-oliva-800' : 'text-stone-400'}">${count}</span>
                 `;
                 prodGrid.appendChild(badge);
             });
@@ -2145,41 +2191,41 @@
                         const shortName = p.name.replace(/^Pizza\s+/i, '');
                         itemPills.push(`
                             <span class="inline-flex items-center gap-1 bg-crema-100 border border-crema-200 text-stone-700 text-xs font-medium px-2 py-0.5 rounded-lg" title="${p.name}: ${item.qty} x ${formatARS(item.price)}">
-                                <strong class="text-terracota-700">${item.qty}</strong> ${shortName}
+                                <strong class="text-horno-600">${item.qty}</strong> ${shortName}
                             </span>
                         `);
                     }
                 });
 
                 const paymentBadge = order.paid
-                    ? `<span class="inline-flex items-center gap-1 bg-oliva-100 text-oliva-800 border border-oliva-700/20 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                    ? `<span class="inline-flex items-center gap-1 bg-oliva-100 text-oliva-800 border border-oliva-600/20 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
                            <i data-lucide="check" class="w-3 h-3"></i> Pagado
                        </span>`
-                    : `<span class="inline-flex items-center gap-1 bg-red-50 text-red-700 border border-red-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                    : `<span class="inline-flex items-center gap-1 bg-horno-100 text-horno-700 border border-horno-500/20 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
                            <i data-lucide="alert-circle" class="w-3 h-3"></i> Debe
                        </span>`;
 
                 const statusBadge = order.delivered
                     ? `<div class="inline-flex flex-col items-center">
-                           <span class="inline-flex items-center gap-1 bg-oliva-100 text-oliva-800 border border-oliva-700/20 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                           <span class="inline-flex items-center gap-1 bg-oliva-100 text-oliva-800 border border-oliva-600/20 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
                                <i data-lucide="check-circle-2" class="w-3 h-3"></i> Entregado
                            </span>
                            ${order.deliveredBy ? `<span class="text-[10px] text-stone-400 mt-0.5">por ${order.deliveredBy}${order.deliveredAt ? ' (' + order.deliveredAt + ')' : ''}</span>` : ''}
                        </div>`
-                    : `<span class="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                    : `<span class="inline-flex items-center gap-1 bg-trigo-100 text-amber-800 border border-trigo-300/60 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
                            <i data-lucide="clock" class="w-3 h-3"></i> Pendiente
                        </span>`;
 
                 const payBtnHTML = canTogglePaid
                     ? `<button onclick="toggleOrderPaid('${order.id}')" title="${order.paid ? 'Marcar como Debe' : 'Marcar como Pagado'}"
-                           class="p-1.5 rounded-lg transition ${order.paid ? 'text-oliva-800 bg-oliva-100 hover:bg-red-100 hover:text-red-700' : 'text-stone-500 hover:text-oliva-800 hover:bg-oliva-100'}">
+                           class="p-1.5 rounded-lg transition ${order.paid ? 'text-oliva-800 bg-oliva-100 hover:bg-horno-100 hover:text-horno-700' : 'text-stone-500 hover:text-oliva-800 hover:bg-oliva-100'}">
                            <i data-lucide="badge-dollar-sign" class="w-4 h-4"></i>
                        </button>`
                     : '';
 
                 const deliverBtnHTML = canDeliver
                     ? `<button onclick="toggleOrderDelivered('${order.id}')" title="${order.delivered ? 'Marcar como pendiente' : 'Confirmar entrega'}"
-                           class="p-1.5 rounded-lg transition ${order.delivered ? 'text-oliva-800 bg-oliva-100 hover:bg-amber-100 hover:text-amber-700' : 'text-stone-500 hover:text-oliva-800 hover:bg-oliva-100'}">
+                           class="p-1.5 rounded-lg transition ${order.delivered ? 'text-oliva-800 bg-oliva-100 hover:bg-trigo-100 hover:text-amber-800' : 'text-stone-500 hover:text-oliva-800 hover:bg-oliva-100'}">
                            <i data-lucide="${order.delivered ? 'rotate-ccw' : 'check-check'}" class="w-4 h-4"></i>
                        </button>`
                     : '';
@@ -2193,7 +2239,7 @@
 
                 const deleteBtnHTML = canDelete
                     ? `<button onclick="deleteOrder('${order.id}')" title="Eliminar pedido"
-                           class="p-1.5 rounded-lg text-stone-500 hover:text-terracota-600 hover:bg-terracota-100 transition">
+                           class="p-1.5 rounded-lg text-stone-500 hover:text-horno-600 hover:bg-horno-100 transition">
                            <i data-lucide="trash-2" class="w-4 h-4"></i>
                        </button>`
                     : '';
@@ -2211,7 +2257,7 @@
                             ${itemPills.join('')}
                         </div>
                     </td>
-                    <td class="py-3.5 px-3 text-right whitespace-nowrap font-extrabold text-oliva-800 text-sm">
+                    <td class="py-3.5 px-3 text-right whitespace-nowrap font-display font-extrabold text-oliva-800 text-sm">
                         ${formatARS(order.total)}
                     </td>
                     <td class="py-3.5 px-3 text-center whitespace-nowrap">
@@ -2262,7 +2308,6 @@
                     views: [{ state: 'frozen', ySplit: 4 }]
                 });
 
-                // 1. Definir columnas dinámicas según el catálogo actual
                 const columns = [
                     { header: 'FECHA', key: 'fecha', width: 13 },
                     { header: 'CLIENTE', key: 'cliente', width: 24 }
@@ -2283,12 +2328,11 @@
 
                 const totalCols = columns.length;
 
-                // 2. Banner de Título (Fila 1 y 2)
                 sheet.mergeCells(1, 1, 1, totalCols);
                 const titleCell = sheet.getCell(1, 1);
                 titleCell.value = 'DELFINA PIZZAS — PLANILLA DE CLIENTES Y PEDIDOS';
                 titleCell.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
-                titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2E382C' } };
+                titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3327' } };
                 titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
                 sheet.getRow(1).height = 30;
 
@@ -2296,14 +2340,12 @@
                 const subCell = sheet.getCell(2, 1);
                 subCell.value = `Generado el ${formatDateAR(getTodayISO())} · Usuario: ${currentUser ? currentUser.username : 'Sistema'}`;
                 subCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF57534E' } };
-                subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF7F3EB' } };
+                subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF4EFE6' } };
                 subCell.alignment = { vertical: 'middle', horizontal: 'center' };
                 sheet.getRow(2).height = 20;
 
-                // Fila 3 vacía como separador
                 sheet.getRow(3).height = 8;
 
-                // 3. Configurar anchos y Fila 4 de Encabezados
                 columns.forEach((col, i) => {
                     sheet.getColumn(i + 1).width = col.width;
                 });
@@ -2314,23 +2356,22 @@
 
                 headerRow.eachCell((cell) => {
                     cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFB04A25' } };
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFC44D29' } };
                     cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
                     cell.border = {
-                        top: { style: 'thin', color: { argb: 'FF913B1C' } },
-                        bottom: { style: 'medium', color: { argb: 'FF2E382C' } },
+                        top: { style: 'thin', color: { argb: 'FF8A3116' } },
+                        bottom: { style: 'medium', color: { argb: 'FF1E3327' } },
                         left: { style: 'thin', color: { argb: 'FFD6D3D1' } },
                         right: { style: 'thin', color: { argb: 'FFD6D3D1' } }
                     };
                 });
 
-                // 4. Cargar filas de pedidos ordenados cronológicamente
                 const sortedOrders = [...orders].sort((a, b) => a.date.localeCompare(b.date));
                 const borderThin = {
-                    top: { style: 'thin', color: { argb: 'FFE7E5E4' } },
-                    bottom: { style: 'thin', color: { argb: 'FFE7E5E4' } },
-                    left: { style: 'thin', color: { argb: 'FFE7E5E4' } },
-                    right: { style: 'thin', color: { argb: 'FFE7E5E4' } }
+                    top: { style: 'thin', color: { argb: 'FFE8DFD1' } },
+                    bottom: { style: 'thin', color: { argb: 'FFE8DFD1' } },
+                    left: { style: 'thin', color: { argb: 'FFE8DFD1' } },
+                    right: { style: 'thin', color: { argb: 'FFE8DFD1' } }
                 };
 
                 let totalPaid = 0;
@@ -2359,7 +2400,7 @@
                     const row = sheet.addRow(rowValues);
                     row.height = 22;
                     const isEven = rowIdx % 2 === 1;
-                    const baseFill = isEven ? 'FFFDFBF7' : 'FFFFFFFF';
+                    const baseFill = isEven ? 'FFFAF8F5' : 'FFFFFFFF';
 
                     row.eachCell((cell, colNumber) => {
                         cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF292524' } };
@@ -2385,24 +2426,23 @@
                         if (colNumber === ventasCol) {
                             cell.numFmt = '"$" #,##0';
                             cell.alignment = { vertical: 'middle', horizontal: 'right' };
-                            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF2E382C' } };
+                            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1E3327' } };
                         }
 
                         if (colNumber === ventasCol + 1) {
                             const paid = cell.value === 'PAGADO';
-                            cell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: paid ? 'FF166534' : 'FF991B1B' } };
-                            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: paid ? 'FFDCFCE7' : 'FFFEE2E2' } };
+                            cell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: paid ? 'FF1E3327' : 'FF8A3116' } };
+                            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: paid ? 'FFE8F0EB' : 'FFFCECE7' } };
                         }
 
                         if (colNumber === ventasCol + 2) {
                             const delivered = cell.value === 'ENTREGADO';
-                            cell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: delivered ? 'FF2E382C' : 'FF92400E' } };
-                            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: delivered ? 'FFEBF0EA' : 'FFFEF3C7' } };
+                            cell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: delivered ? 'FF1E3327' : 'FF92400E' } };
+                            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: delivered ? 'FFE8F0EB' : 'FFFDF5E2' } };
                         }
                     });
                 });
 
-                // 5. Fila de Totales Generales
                 const totalRowValues = ['TOTALES', `${sortedOrders.length} pedidos`];
                 products.forEach(p => {
                     const sumQty = sortedOrders.reduce((acc, o) => acc + Number(o.items?.[p.id]?.qty || 0), 0);
@@ -2416,12 +2456,12 @@
                 const ventasCol = totalCols - 3;
 
                 totalRow.eachCell((cell, colNumber) => {
-                    cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF1F261E' } };
-                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEBF0EA' } };
+                    cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF16241C' } };
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE8F0EB' } };
                     cell.alignment = { vertical: 'middle', horizontal: colNumber === 2 ? 'left' : 'center' };
                     cell.border = {
-                        top: { style: 'medium', color: { argb: 'FF2E382C' } },
-                        bottom: { style: 'double', color: { argb: 'FF2E382C' } },
+                        top: { style: 'medium', color: { argb: 'FF1E3327' } },
+                        bottom: { style: 'double', color: { argb: 'FF1E3327' } },
                         left: { style: 'thin', color: { argb: 'FFD6D3D1' } },
                         right: { style: 'thin', color: { argb: 'FFD6D3D1' } }
                     };
@@ -2432,14 +2472,13 @@
                     }
                 });
 
-                // 6. Bloque Resumen de Pagado y Adeudado al pie
                 sheet.addRow([]);
                 const paidSummaryRow = sheet.addRow(['', 'TOTAL PAGADO', totalPaid]);
                 const owedSummaryRow = sheet.addRow(['', 'TOTAL ADEUDADO', totalOwed]);
 
                 [
-                    { row: paidSummaryRow, bg: 'FFDCFCE7', fg: 'FF166534' },
-                    { row: owedSummaryRow, bg: 'FFFEE2E2', fg: 'FF991B1B' }
+                    { row: paidSummaryRow, bg: 'FFE8F0EB', fg: 'FF1E3327' },
+                    { row: owedSummaryRow, bg: 'FFFCECE7', fg: 'FF8A3116' }
                 ].forEach(({ row, bg, fg }) => {
                     row.height = 22;
                     const lbl = row.getCell(2);
@@ -2456,13 +2495,11 @@
                     val.border = borderThin;
                 });
 
-                // Activar autofiltro en los encabezados
                 sheet.autoFilter = {
                     from: { row: 4, column: 1 },
                     to: { row: 4, column: totalCols }
                 };
 
-                // 7. Descargar archivo .xlsx
                 const buffer = await workbook.xlsx.writeBuffer();
                 const blob = new Blob([buffer], {
                     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -2515,7 +2552,7 @@
 
             toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto border border-white/10`;
             toast.innerHTML = `
-                <i data-lucide="${iconName}" class="w-4 h-4 text-terracota-500 shrink-0"></i>
+                <i data-lucide="${iconName}" class="w-4 h-4 text-trigo-300 shrink-0"></i>
                 <span>${message}</span>
             `;
 
