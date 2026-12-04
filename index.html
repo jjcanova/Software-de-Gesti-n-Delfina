@@ -14,6 +14,9 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- ExcelJS para exportar .xlsx con estilos -->
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+    <!-- Firebase SDK (Base de datos en la nube en tiempo real) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -795,7 +798,7 @@
 
     <!-- PIE DE PÁGINA -->
     <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 border-t border-crema-200 mt-8">
-        <p>DELFINA PIZZAS &bull; Sistema de Gestión Local (Datos guardados automáticamente en este navegador)</p>
+        <p>DELFINA PIZZAS &bull; Sistema de Gestión en la Nube (Sincronizado en tiempo real)</p>
         <button id="btn-reset-demo" onclick="confirmResetDemoData()" class="mt-2 sm:mt-0 hover:text-horno-600 underline transition">
             Restaurar datos de ejemplo de la planilla
         </button>
@@ -913,63 +916,204 @@
         }
 
         /**
-         * PERSISTENCIA EN LOCALSTORAGE
+         * CONEXIÓN Y SINCRONIZACIÓN EN LA NUBE (FIREBASE FIRESTORE)
          */
-        function loadState() {
+        const firebaseConfig = {
+            apiKey: "AIzaSyCGpKuoT0e7o2tyAvKVFaopXRsoyvxCN20",
+            authDomain: "software-delfina-f2a3a.firebaseapp.com",
+            projectId: "software-delfina-f2a3a",
+            storageBucket: "software-delfina-f2a3a.firebasestorage.app",
+            messagingSenderId: "1044942679257",
+            appId: "1:1044942679257:web:5708ab6e85d6a0cdeee2c8",
+            measurementId: "G-ZVPSXBTMCB"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const DATA_COL = 'delfina_pizzas';
+
+        async function initCloudSync() {
             try {
-                const savedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
-                const savedOrders = localStorage.getItem(STORAGE_KEYS.ORDERS);
-                const savedClients = localStorage.getItem(STORAGE_KEYS.CLIENTS);
-                const savedUsers = localStorage.getItem(STORAGE_KEYS.USERS);
-                const savedSupplies = localStorage.getItem(STORAGE_KEYS.SUPPLIES);
-                const savedQuick = localStorage.getItem(STORAGE_KEYS.QUICK_SUPPLIES);
-                const savedSessionId = localStorage.getItem(STORAGE_KEYS.SESSION);
+                const refs = {
+                    products: db.collection(DATA_COL).doc('products'),
+                    orders: db.collection(DATA_COL).doc('orders'),
+                    clients: db.collection(DATA_COL).doc('clients'),
+                    users: db.collection(DATA_COL).doc('users'),
+                    supplies: db.collection(DATA_COL).doc('supplies'),
+                    quickSupplies: db.collection(DATA_COL).doc('quickSupplies')
+                };
 
-                products = savedProducts ? JSON.parse(savedProducts) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
-                orders = savedOrders ? JSON.parse(savedOrders) : JSON.parse(JSON.stringify(DEFAULT_ORDERS));
-                clients = savedClients ? JSON.parse(savedClients) : JSON.parse(JSON.stringify(DEFAULT_CLIENTS));
-                users = savedUsers ? JSON.parse(savedUsers) : JSON.parse(JSON.stringify(DEFAULT_USERS));
-                supplies = savedSupplies ? JSON.parse(savedSupplies) : [];
-                quickSupplies = savedQuick ? JSON.parse(savedQuick) : [...DEFAULT_QUICK_SUPPLIES];
+                const [prodSnap, ordSnap, cliSnap, usrSnap, supSnap, quickSnap] = await Promise.all([
+                    refs.products.get(),
+                    refs.orders.get(),
+                    refs.clients.get(),
+                    refs.users.get(),
+                    refs.supplies.get(),
+                    refs.quickSupplies.get()
+                ]);
 
-                if (!users.some(u => u.role === 'admin')) {
-                    users.unshift(JSON.parse(JSON.stringify(DEFAULT_USERS[0])));
-                    saveUsers();
+                // Primera carga: si no existe en la nube, sube los valores iniciales
+                if (!prodSnap.exists) {
+                    products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                    await refs.products.set({ items: products });
+                } else {
+                    products = prodSnap.data().items || JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
                 }
 
+                if (!ordSnap.exists) {
+                    orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+                    await refs.orders.set({ items: orders });
+                } else {
+                    orders = ordSnap.data().items || [];
+                }
+
+                if (!cliSnap.exists) {
+                    clients = JSON.parse(JSON.stringify(DEFAULT_CLIENTS));
+                    await refs.clients.set({ items: clients });
+                } else {
+                    clients = cliSnap.data().items || [];
+                }
+
+                if (!usrSnap.exists) {
+                    users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+                    await refs.users.set({ items: users });
+                } else {
+                    users = usrSnap.data().items || JSON.parse(JSON.stringify(DEFAULT_USERS));
+                }
+
+                if (!supSnap.exists) {
+                    supplies = [];
+                    await refs.supplies.set({ items: supplies });
+                } else {
+                    supplies = supSnap.data().items || [];
+                }
+
+                if (!quickSnap.exists) {
+                    quickSupplies = [...DEFAULT_QUICK_SUPPLIES];
+                    await refs.quickSupplies.set({ items: quickSupplies });
+                } else {
+                    quickSupplies = quickSnap.data().items || [...DEFAULT_QUICK_SUPPLIES];
+                }
+
+                // Asegurar que siempre exista la administradora Delfina
+                if (!users.some(u => u.role === 'admin')) {
+                    users.unshift(JSON.parse(JSON.stringify(DEFAULT_USERS[0])));
+                    await refs.users.set({ items: users });
+                }
+
+                // La sesión queda local en cada dispositivo
+                const savedSessionId = localStorage.getItem(STORAGE_KEYS.SESSION);
                 if (savedSessionId) {
                     currentUser = users.find(u => u.id === savedSessionId) || null;
                 }
+
+                updateAuthView();
+
+                // Sincronización en tiempo real entre todos los dispositivos
+                refs.orders.onSnapshot(doc => {
+                    if (!doc.exists) return;
+                    orders = doc.data().items || [];
+                    if (currentUser) {
+                        updateClientsDatalist();
+                        const filtered = getFilteredOrders();
+                        renderOrdersList(filtered);
+                        renderKPIs(filtered);
+                        const summaryModal = document.getElementById('summary-modal');
+                        if (summaryModal && !summaryModal.classList.contains('hidden')) {
+                            renderSummaryList(activeSummaryTab);
+                        }
+                    }
+                });
+
+                refs.clients.onSnapshot(doc => {
+                    if (!doc.exists) return;
+                    clients = doc.data().items || [];
+                    if (currentUser) {
+                        updateClientsDatalist();
+                        if (!document.getElementById('clients-modal').classList.contains('hidden')) {
+                            renderClientsList();
+                        }
+                    }
+                });
+
+                refs.products.onSnapshot(doc => {
+                    if (!doc.exists) return;
+                    products = doc.data().items || [];
+                    if (currentUser) {
+                        resetFormValuesToBase();
+                        renderAll();
+                        if (!document.getElementById('catalog-modal').classList.contains('hidden')) {
+                            renderCatalogModalList();
+                        }
+                    }
+                });
+
+                refs.supplies.onSnapshot(doc => {
+                    if (!doc.exists) return;
+                    supplies = doc.data().items || [];
+                    if (currentUser && !document.getElementById('supplies-modal').classList.contains('hidden')) {
+                        renderSuppliesList();
+                    }
+                });
+
+                refs.quickSupplies.onSnapshot(doc => {
+                    if (!doc.exists) return;
+                    quickSupplies = doc.data().items || [...DEFAULT_QUICK_SUPPLIES];
+                    if (currentUser && !document.getElementById('supplies-modal').classList.contains('hidden')) {
+                        renderQuickSupplies();
+                    }
+                });
+
+                refs.users.onSnapshot(doc => {
+                    if (!doc.exists) return;
+                    users = doc.data().items || [];
+                    if (currentUser) {
+                        const updated = users.find(u => u.id === currentUser.id);
+                        if (!updated) {
+                            logout();
+                            return;
+                        }
+                        currentUser = updated;
+                        applyPermissionsToUI();
+                        if (!document.getElementById('users-modal').classList.contains('hidden')) {
+                            renderUsersList();
+                        }
+                    }
+                });
             } catch (e) {
-                console.error('Error al leer localStorage:', e);
-                products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
-                orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
-                clients = JSON.parse(JSON.stringify(DEFAULT_CLIENTS));
-                users = JSON.parse(JSON.stringify(DEFAULT_USERS));
-                supplies = [];
-                quickSupplies = [...DEFAULT_QUICK_SUPPLIES];
-                currentUser = null;
+                console.error('Error conectando con Firebase:', e);
+                showToast('Error al conectar con la base de datos en la nube.', 'error');
             }
         }
 
         function saveUsers() {
-            try { localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users)); }
-            catch (e) { showToast('No se pudieron guardar los usuarios en el navegador', 'error'); }
+            db.collection(DATA_COL).doc('users').set({ items: users })
+                .catch(e => { console.error(e); showToast('Error al guardar usuarios en la nube', 'error'); });
         }
 
         function saveClients() {
-            try { localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(clients)); }
-            catch (e) { showToast('No se pudieron guardar los clientes en el navegador', 'error'); }
+            db.collection(DATA_COL).doc('clients').set({ items: clients })
+                .catch(e => { console.error(e); showToast('Error al guardar clientes en la nube', 'error'); });
+        }
+
+        function saveProducts() {
+            db.collection(DATA_COL).doc('products').set({ items: products })
+                .catch(e => { console.error(e); showToast('Error al guardar productos en la nube', 'error'); });
+        }
+
+        function saveOrders() {
+            db.collection(DATA_COL).doc('orders').set({ items: orders })
+                .catch(e => { console.error(e); showToast('Error al guardar pedidos en la nube', 'error'); });
         }
 
         function saveSupplies() {
-            try { localStorage.setItem(STORAGE_KEYS.SUPPLIES, JSON.stringify(supplies)); }
-            catch (e) { showToast('No se pudieron guardar los insumos en el navegador', 'error'); }
+            db.collection(DATA_COL).doc('supplies').set({ items: supplies })
+                .catch(e => { console.error(e); showToast('Error al guardar insumos en la nube', 'error'); });
         }
 
         function saveQuickSupplies() {
-            try { localStorage.setItem(STORAGE_KEYS.QUICK_SUPPLIES, JSON.stringify(quickSupplies)); }
-            catch (e) { showToast('No se pudieron guardar los atajos rápidos', 'error'); }
+            db.collection(DATA_COL).doc('quickSupplies').set({ items: quickSupplies })
+                .catch(e => { console.error(e); showToast('Error al guardar atajos en la nube', 'error'); });
         }
 
         function saveSession(userId) {
@@ -977,16 +1121,6 @@
                 if (userId) localStorage.setItem(STORAGE_KEYS.SESSION, userId);
                 else localStorage.removeItem(STORAGE_KEYS.SESSION);
             } catch (e) { console.error('Error al guardar sesión:', e); }
-        }
-
-        function saveProducts() {
-            try { localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products)); }
-            catch (e) { showToast('No se pudieron guardar los productos en el navegador', 'error'); }
-        }
-
-        function saveOrders() {
-            try { localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders)); }
-            catch (e) { showToast('No se pudieron guardar los pedidos en el navegador', 'error'); }
         }
 
         /**
@@ -1014,6 +1148,11 @@
 
         function handleLogin(e) {
             e.preventDefault();
+            if (users.length === 0) {
+                showToast('Conectando con la nube, intentá en un segundo...', 'error');
+                return;
+            }
+
             const usernameInput = document.getElementById('login-username').value.trim();
             const passwordInput = document.getElementById('login-password').value;
             const errorBox = document.getElementById('login-error');
@@ -1121,8 +1260,6 @@
          * INICIALIZACIÓN
          */
         document.addEventListener('DOMContentLoaded', () => {
-            loadState();
-
             const today = getTodayISO();
             const headerDateInput = document.getElementById('header-date');
             const orderDateInput = document.getElementById('order-date');
@@ -1149,7 +1286,7 @@
             document.getElementById('admin-password-form').addEventListener('submit', handleAdminPasswordChange);
             document.getElementById('add-supply-form').addEventListener('submit', handleAddSupply);
 
-            updateAuthView();
+            initCloudSync();
         });
 
         /**
@@ -2119,7 +2256,6 @@
             const sortedGroups = Object.values(groups).sort((a, b) => b.key.localeCompare(a.key));
 
             sortedGroups.forEach(g => {
-                // Etiquetas de totales por producto en este período
                 const productSummaryPills = products
                     .filter(p => (g.productTotals[p.id] || 0) > 0)
                     .map(p => {
@@ -2131,7 +2267,6 @@
                         `;
                     }).join('');
 
-                // Detalle individual de cada pedido / cliente en este período
                 const clientRowsHTML = g.ordersList.map(o => {
                     const orderItemsText = products
                         .map(p => {
@@ -2189,7 +2324,6 @@
                         </div>
                     </div>
 
-                    <!-- Totales por variedad -->
                     ${productSummaryPills ? `
                         <div class="pt-1">
                             <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">Cantidad por variedad</p>
@@ -2197,7 +2331,6 @@
                         </div>
                     ` : ''}
 
-                    <!-- Detalle por cliente -->
                     <details open class="pt-2 border-t border-crema-200/80 group">
                         <summary class="text-[11px] font-bold uppercase tracking-wider text-oliva-700 cursor-pointer select-none flex items-center justify-between">
                             <span>Detalle de pedidos por cliente (${g.orderCount})</span>
