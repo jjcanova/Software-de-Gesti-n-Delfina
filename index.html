@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DELFINA PIZZAS - Gestión de Clientes y Pedidos</title>
+    <!-- PWA / App Android -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#1E3327">
+    <link rel="apple-touch-icon" href="/icon-512.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Plus Jakarta Sans + Inter -->
@@ -952,7 +956,6 @@
                     refs.quickSupplies.get()
                 ]);
 
-                // Primera carga: si no existe en la nube, sube los valores iniciales
                 if (!prodSnap.exists) {
                     products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
                     await refs.products.set({ items: products });
@@ -995,13 +998,11 @@
                     quickSupplies = quickSnap.data().items || [...DEFAULT_QUICK_SUPPLIES];
                 }
 
-                // Asegurar que siempre exista la administradora Delfina
                 if (!users.some(u => u.role === 'admin')) {
                     users.unshift(JSON.parse(JSON.stringify(DEFAULT_USERS[0])));
                     await refs.users.set({ items: users });
                 }
 
-                // La sesión queda local en cada dispositivo
                 const savedSessionId = localStorage.getItem(STORAGE_KEYS.SESSION);
                 if (savedSessionId) {
                     currentUser = users.find(u => u.id === savedSessionId) || null;
@@ -1009,7 +1010,6 @@
 
                 updateAuthView();
 
-                // Sincronización en tiempo real entre todos los dispositivos
                 refs.orders.onSnapshot(doc => {
                     if (!doc.exists) return;
                     orders = doc.data().items || [];
@@ -3118,6 +3118,15 @@
 
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+    </script>
+
+    <!-- Registro de Service Worker para PWA / APK Android -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW error:', err));
+            });
         }
     </script>
 </body>
